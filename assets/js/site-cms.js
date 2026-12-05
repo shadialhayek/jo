@@ -15,6 +15,50 @@
     return /^https?:\/\//i.test(u) ? u : '';
   }
 
+  // ---------- روابط مباشرة للامتحانات والملفات ----------
+  function safeId(id){ return String(id || '').replace(/[^A-Za-z0-9_-]/g, ''); }
+  function baseUrl(){ return location.origin + location.pathname; }
+  function copyText(text, btn, label){
+    var done = function(){
+      try { var t = document.getElementById('linkToast'); if (t){ t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); }, 1800); } } catch(e){}
+      if (btn){ var old = label; btn.textContent = 'تم النسخ ✓'; setTimeout(function(){ btn.textContent = old; }, 1800); }
+    };
+    var fallback = function(){
+      try {
+        var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
+        document.body.appendChild(ta); ta.select(); var ok = document.execCommand('copy'); ta.remove();
+        if (ok) return done();
+      } catch(e){}
+      window.prompt('انسخ الرابط:', text);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+  }
+  function linkBtn(hash){
+    var label = '🔗 نسخ الرابط';
+    var b = el('button', 'item-card-btn alt', label); b.type = 'button'; b.setAttribute('data-copylink', hash);
+    b.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); copyText(baseUrl() + hash, b, label); });
+    return b;
+  }
+  // فتح الكرت من رابط مباشر: #eschool/2010/<id> | #lessons/2010/<id> | #question-bank/2010/<id>
+  var deepDone = '';
+  function openDeepLink(){
+    var h = location.hash || '';
+    var m = /^#(lessons|eschool|question-bank)\/(\d{4})\/([A-Za-z0-9_-]+)$/.exec(h);
+    if (!m || deepDone === h || !document.getElementById('view-' + m[1])) return;
+    var card = null;
+    $all('#view-' + m[1] + ' .item-card[data-cms]').forEach(function(c){ if (safeId(c.getAttribute('data-cms')) === m[3]) card = c; });
+    if (!card) return;
+    deepDone = h;
+    var panel = card.closest('.gen-panel');
+    if (panel && panel.hidden){ var g = document.querySelector('#view-' + m[1] + ' .gen-card[data-gen="' + m[2] + '"]'); if (g) g.click(); }
+    try { history.replaceState(history.state, '', h); } catch(e){}
+    setTimeout(function(){
+      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      card.style.transition = 'box-shadow .3s'; card.style.boxShadow = '0 0 0 3px #FDBA21';
+      setTimeout(function(){ card.style.boxShadow = ''; }, 3500);
+    }, 250);
+  }
+
   // ---------- الإعلانات (نص / صورة / فيديو، شريط أو نافذة منبثقة، قابل للضغط أو لا، لفئة محددة) ----------
   var adsData = null, adsLegacy = null, popTimer = null, popOpen = false;
   var AD_CSS = '' +
@@ -340,15 +384,19 @@
           db = el('button', 'item-card-btn', 'تحميل ⬇'); db.type = 'button'; db.setAttribute('onclick', "wsDownload('" + wid + "')");
         }
         btns.appendChild(vb); btns.appendChild(db);
+        btns.appendChild(linkBtn('#' + (it.kind === 'lesson' ? 'lessons' : it.kind === 'qbank' ? 'question-bank' : 'eschool') + '/' + it.gen + '/' + safeId(it.id)));
         card.appendChild(body); card.appendChild(btns);
       } else {
         var a = el('a', 'item-card-btn', it.kind === 'lesson' ? 'شاهد الحصة ›' : 'افتح الملف ›');
         a.href = url; a.target = '_blank'; a.rel = 'noopener';
-        card.appendChild(body); card.appendChild(a);
+        var btns2 = el('div', 'item-card-btns'); btns2.appendChild(a);
+        btns2.appendChild(linkBtn('#' + (it.kind === 'lesson' ? 'lessons' : it.kind === 'qbank' ? 'question-bank' : 'eschool') + '/' + it.gen + '/' + safeId(it.id)));
+        card.appendChild(body); card.appendChild(btns2);
       }
       list.insertBefore(card, list.firstChild);
       $all(':scope > p', list).forEach(function(p){ p.style.display = 'none'; });
     });
+    try { openDeepLink(); } catch(e){}
   }
 
   // ---------- امتحانات: مواعيد الفتح والإخفاء ----------
@@ -568,7 +616,8 @@
       });
       cd.appendChild(boxes); body.appendChild(cd);
       var a = el('a', 'item-card-btn', 'ابدأ الامتحان ›'); a.href = '#'; a.setAttribute('onclick', "exOpen('" + id + "'); return false;");
-      card.appendChild(body); card.appendChild(a);
+      var ebtns = el('div', 'item-card-btns'); ebtns.appendChild(a); ebtns.appendChild(linkBtn('#exams/' + (it.gen || '2010') + '/' + id));
+      card.appendChild(body); card.appendChild(ebtns);
       list.insertBefore(card, list.firstChild);
     }
     // نافذة الامتحان

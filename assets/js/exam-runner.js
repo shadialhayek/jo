@@ -97,6 +97,9 @@
       if (s && !confirm('بتقدر ترجع وتكمّل إجاباتك' + (s.deadline ? '، بس الوقت بيضل شغّال' : '') + '. تغادر الآن؟')) return;
       close(it.id);
     };
+    var cp = el('button', 'x2-leave', '🔗 نسخ الرابط'); cp.type = 'button';
+    cp.onclick = function () { try { if (typeof copyPageLink === 'function') copyPageLink(); } catch (x) {} };
+    tools.appendChild(cp);
     tools.appendChild(lv); top.appendChild(tools); return top;
   }
 
