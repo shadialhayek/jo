@@ -470,6 +470,57 @@
   }
 
   // ---------- آراء الطلاب ----------
+  // ---------- الطالب بيكتب رأيه (بينراجع من الأستاذ قبل ما يظهر) ----------
+  function setupTestiForm(){
+    var view = document.getElementById('view-testimonials'); if (!view || view.querySelector('#testiForm')) return;
+    var grid = view.querySelector('.testi-grid'); if (!grid) return;
+    var box = el('div'); box.id = 'testiForm';
+    box.style.cssText = 'max-width:760px;margin:0 auto 34px;padding:22px;border:1px solid rgba(255,255,255,.14);border-radius:16px;background:rgba(255,255,255,.04)';
+    grid.parentNode.insertBefore(box, grid);
+    var stars = 5, anon = false;
+    function A(){ return window.StudentAccount; }
+    function btn(t, primary){ var b = el('button', '', t); b.type = 'button'; b.style.cssText = 'font:inherit;font-weight:800;cursor:pointer;border-radius:10px;padding:10px 18px;border:1px solid #fbbf24;' + (primary ? 'background:#fbbf24;color:#111' : 'background:transparent;color:#fbbf24'); return b; }
+    function draw(){
+      box.textContent = '';
+      var h = el('h3', '', 'شاركنا رأيك بالأستاذ'); h.style.cssText = 'margin:0 0 6px;font-size:20px'; box.appendChild(h);
+      var u = A() && A().getUser && A().getUser();
+      if (!u){
+        var p = el('p', '', 'سجّل دخولك بحسابك لتكتب رأيك.'); p.style.cssText = 'opacity:.8;margin:0 0 12px'; box.appendChild(p);
+        var b = btn('تسجيل الدخول', true); b.onclick = function(){ try { A().openLogin('سجّل دخولك لتكتب رأيك'); } catch(e){} }; box.appendChild(b); return;
+      }
+      var p2 = el('p', '', 'رأيك بيوصل للأستاذ أولاً، وبيظهر بالموقع بعد موافقته.'); p2.style.cssText = 'opacity:.75;margin:0 0 14px;font-size:14px'; box.appendChild(p2);
+      var ta = el('textarea'); ta.maxLength = 500; ta.rows = 4; ta.placeholder = 'اكتب رأيك هنا…';
+      ta.style.cssText = 'width:100%;box-sizing:border-box;border-radius:12px;padding:12px;font:inherit;background:rgba(0,0,0,.25);color:inherit;border:1px solid rgba(255,255,255,.2);resize:vertical';
+      box.appendChild(ta);
+      var row = el('div'); row.style.cssText = 'display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:12px 0';
+      var st = el('div'); st.style.cssText = 'font-size:26px;cursor:pointer;letter-spacing:2px;direction:ltr';
+      function paintStars(){ st.textContent = ''; for (var i = 1; i <= 5; i++){ (function(n){ var sp = el('span', '', '★'); sp.style.color = n <= stars ? '#fbbf24' : 'rgba(255,255,255,.25)'; sp.onclick = function(){ stars = n; paintStars(); }; st.appendChild(sp); })(i); } }
+      paintStars(); row.appendChild(st);
+      var opts = el('div'); opts.style.cssText = 'display:flex;gap:16px;flex-wrap:wrap';
+      [[false, 'باسمي (' + (u.name || '') + ')'], [true, 'بدون اسم']].forEach(function(o){
+        var l = el('label'); l.style.cssText = 'display:flex;gap:6px;align-items:center;cursor:pointer';
+        var r = document.createElement('input'); r.type = 'radio'; r.name = 'testiAnon'; r.checked = anon === o[0]; r.onchange = function(){ anon = o[0]; };
+        l.appendChild(r); l.appendChild(el('span', '', o[1])); opts.appendChild(l);
+      });
+      row.appendChild(opts); box.appendChild(row);
+      var msg = el('div'); msg.style.cssText = 'min-height:22px;margin-bottom:8px;font-weight:700'; 
+      var send = btn('إرسال الرأي', true);
+      send.onclick = function(){
+        var t = ta.value.trim();
+        if (t.length < 10){ msg.textContent = 'اكتب رأيك بجملة أو جملتين على الأقل.'; msg.style.color = '#f87171'; return; }
+        send.disabled = true; msg.textContent = 'عم يرسل…'; msg.style.color = 'inherit';
+        A().call('POST', '/api/me/testimonial', { text: t, stars: stars, anonymous: anon }).then(function(){
+          box.textContent = ''; var ok = el('p', '', 'وصل رأيك، شكراً إلك 🌟 رح يظهر بالموقع بعد ما يوافق عليه الأستاذ.'); ok.style.cssText = 'margin:0;font-weight:800;color:#86efac'; box.appendChild(el('h3', '', 'شاركنا رأيك بالأستاذ')); box.appendChild(ok);
+        }).catch(function(e){ send.disabled = false; msg.textContent = (e && e.message) || 'تعذّر الإرسال، جرّب مرة ثانية'; msg.style.color = '#f87171'; });
+      };
+      box.appendChild(msg); box.appendChild(send);
+    }
+    draw();
+    ['student:login', 'student:restore', 'student:logout'].forEach(function(ev){ window.addEventListener(ev, draw); });
+    setTimeout(draw, 1500);
+  }
+  setupTestiForm();
+
   function applyTestimonials(list){
     if (!Array.isArray(list)) return;
     var grid = document.querySelector('.testi-grid'); if (!grid) return;
@@ -645,6 +696,7 @@
       cxBuild(it); cxSig[it.id] = sig;
     });
     $all('[data-cx].qx').forEach(function(d){ var id = d.id.replace(/^ex-/, ''); if (!keep[id]) { cxRemove(id); delete cxSig[id]; } });
+    try { applyReplaces(items); } catch(e){}
     try { applyExams(lastCms && lastCms.exams); } catch(e){}
     try { if (window.examScheduleTick) window.examScheduleTick(); } catch(e){}
     // امتحان ما حان موعده: السيرفر بعتلنا بدون أسئلة، بنعيد الجلب لما يفتح
@@ -715,6 +767,16 @@
     });
   }
   // تعديل بطاقة قديمة: العنوان، الشارة، الوصف، رابط الفيديو، إخفاء. المفتاح = العنوان الأصلي بعد التبسيط (looseKey).
+  // امتحان منقول من القديم للنظام الجديد وظاهر للطلاب: منخفي بطاقته القديمة بنفس الجيل (وبترجع إذا انخفى الجديد)
+  function applyReplaces(items){
+    $all('.item-card[data-repl]').forEach(function(c){ c.removeAttribute('data-repl'); if (c.getAttribute('data-hid') !== '1') c.style.display = ''; });
+    (items || []).forEach(function(it){
+      if (!it.replaces) return;
+      $all('#view-exams .gen-panel[data-gen="' + it.gen + '"] .item-card[data-ot]').forEach(function(c){
+        if (looseKey(c.getAttribute('data-ot')) === it.replaces){ c.setAttribute('data-repl', '1'); c.style.display = 'none'; }
+      });
+    });
+  }
   function applyCardEdits(ce){
     var items = (ce && ce.items) || {};
     $all('.item-card[data-ot]').forEach(function(c){
@@ -724,7 +786,7 @@
       if (b && c.hasAttribute('data-ob')) b.textContent = e.badge || c.getAttribute('data-ob');
       if (p && c.hasAttribute('data-od')) p.textContent = e.desc || c.getAttribute('data-od');
       if (a && c.hasAttribute('data-ou')) a.setAttribute('href', safeUrl(e.url) || c.getAttribute('data-ou'));
-      c.style.display = e.hidden ? 'none' : (c.getAttribute('data-hid') === '1' ? 'none' : c.style.display);
+      c.style.display = (e.hidden || c.getAttribute('data-repl') === '1') ? 'none' : (c.getAttribute('data-hid') === '1' ? 'none' : c.style.display);
     });
   }
 
@@ -796,10 +858,14 @@
     '#cmsPlayer .pl-box{position:relative;width:100%;max-width:1100px;background:#000;border-radius:12px;overflow:hidden;box-shadow:0 30px 70px -20px #000}' +
     '#cmsPlayer video,#cmsPlayer iframe{display:block;width:100%;max-height:78vh;aspect-ratio:16/9;border:0;background:#000}' +
     '#cmsPlayer .pl-msg{color:#fff;padding:60px 20px;text-align:center;font-weight:700;line-height:1.9}' +
+    '#cmsPlayer .pl-speed{width:100%;max-width:1100px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:#fff;padding:10px 4px 0;font-weight:700;font-size:.9rem}' +
+    '#cmsPlayer .pl-speed button{background:#16213E;color:#fff;border:1px solid #26314A;border-radius:9px;padding:6px 12px;font-weight:800;cursor:pointer;font-family:inherit}' +
+    '#cmsPlayer .pl-speed button.on{background:#FDBA21;color:#0B1220;border-color:#FDBA21}' +
     '#cmsPlayer .pl-wm{position:absolute;z-index:3;pointer-events:none;color:rgba(255,255,255,.34);font-weight:800;font-size:clamp(11px,1.6vw,16px);text-shadow:0 0 4px rgba(0,0,0,.6);white-space:nowrap;transition:top 2s ease,left 2s ease;direction:ltr}';
   var plStyle = false;
   function closePlayer(){
     var p = document.getElementById('cmsPlayer'); if (!p) return;
+    if (p._flush) { try { p._flush(); } catch(e){} }
     var v = p.querySelector('video'); if (v){ try { savePos(p, v); v.pause(); v.removeAttribute('src'); v.load(); } catch(e){} }
     if (p._wm) clearInterval(p._wm);
     p.remove(); document.body.style.overflow = '';
@@ -836,6 +902,23 @@
         v.src = API + r.url; p._vid = opts.vid;
         try { var pos = Number(localStorage.getItem(posKey(opts.vid))); if (pos > 0) v.addEventListener('loadedmetadata', function(){ try { v.currentTime = pos; } catch(e){} }, { once: true }); } catch(e){}
         v.addEventListener('pause', function(){ savePos(p, v); });
+        // سرعة التشغيل (0.5× إلى 4×) ونبض مشاهدة: كم ثانية انشافت فعلاً
+        var SPEEDS = [0.5, 1, 1.25, 1.5, 2, 3, 4], spd = 1;
+        try { spd = Number(localStorage.getItem('cms_speed')) || 1; } catch(e){}
+        var bar = el('div', 'pl-speed'); bar.appendChild(el('span', '', 'السرعة:'));
+        function setSpeed(x){ spd = x; try { v.playbackRate = x; } catch(e){} try { localStorage.setItem('cms_speed', String(x)); } catch(e){}
+          Array.prototype.forEach.call(bar.querySelectorAll('button'), function(b){ b.classList.toggle('on', Number(b.dataset.s) === x); }); }
+        SPEEDS.forEach(function(x){ var b = el('button', '', x + '×'); b.type = 'button'; b.dataset.s = x; b.addEventListener('click', function(){ setSpeed(x); }); bar.appendChild(b); });
+        v.addEventListener('loadedmetadata', function(){ try { v.playbackRate = spd; } catch(e){} });
+        var acc = 0, lastT = null;
+        v.addEventListener('timeupdate', function(){ var t = v.currentTime; if (lastT !== null){ var d = t - lastT; if (d > 0 && d < 4 * Math.max(1, v.playbackRate) + 1) acc += d; } lastT = t; });
+        v.addEventListener('seeking', function(){ lastT = null; });
+        v.addEventListener('play', function(){ lastT = v.currentTime; });
+        function flush(){ if (acc < 1) return; var sc = acc; acc = 0;
+          try { A.call('POST', '/api/me/video-progress', { id: opts.vid, sec: Math.round(sc), pos: v.currentTime || 0, dur: v.duration || 0 }).catch(function(){ acc += sc; }); } catch(e){ acc += sc; } }
+        var hb = setInterval(flush, 15000); v.addEventListener('pause', flush); v.addEventListener('ended', flush);
+        p._flush = function(){ flush(); clearInterval(hb); };
+        p.appendChild(bar); setSpeed(spd);
         box.textContent = ''; box.appendChild(v); p._wm = watermark(box);
       }).catch(function(e){ fail((e && e.message) || 'تعذّر فتح الحصة'); });
     } else {
