@@ -813,7 +813,7 @@
   const revealEls = document.querySelectorAll('.reveal');
   const io = new IntersectionObserver((entries) => {
     entries.forEach(e => { if (e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } });
-  }, { threshold: 0.15 });
+  }, { threshold: 0, rootMargin: '0px 0px -8% 0px' }); // threshold 0: العناصر الطويلة (مثل شبكة الآراء) لازم تظهر حتى لو أطول من الشاشة
   revealEls.forEach(el => io.observe(el));
 
   // stat count-up
