@@ -94,6 +94,19 @@
   const CITIES = ['عمّان', 'إربد', 'الزرقاء', 'البلقاء', 'مأدبا', 'الكرك', 'الطفيلة', 'معان', 'العقبة', 'جرش', 'عجلون', 'المفرق', 'خارج الأردن'];
   const cityOptions = (cur) => `<option value="">اختر محافظتك</option>` + CITIES.map((c) => `<option${c === cur ? ' selected' : ''}>${c}</option>`).join('');
 
+  // اللواء/المنطقة + الحي (اختياري): القائمة بتيجي من السيرفر
+  let AREAS = null;
+  const areaInner = (city, area, hood) => {
+    const list = (AREAS && AREAS[city]) || [];
+    if (!list.length) return '';
+    const e = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    return `<label for="area">اللواء / المنطقة</label><select id="area" name="area" required><option value="">اختر منطقتك</option>${list.map((a) => `<option${a === area ? ' selected' : ''}>${e(a)}</option>`).join('')}</select>
+      <label for="hood">الحي أو البلدة <span style="opacity:.6;font-weight:400">(اختياري)</span></label><input id="hood" name="hood" maxlength="40" placeholder="مثال: الحي الشرقي، حوارة" value="${e(hood)}">`;
+  };
+  const areaFields = (city, area, hood) => `<div class="areaBox">${areaInner(city, area, hood)}</div>`;
+  const needArea = (f) => !!(AREAS && AREAS[f.city.value] && AREAS[f.city.value].length && f.area && !f.area.value);
+  try { fetch(API + '/api/areas').then((r) => r.json()).then((d) => { AREAS = d.areas || null; setTimeout(askCity, 800); }).catch(() => {}); } catch {}
+
   async function call(method, url, body, raw, extra) {
     const headers = { 'X-Device-Id': DEVICE_ID };
     const opts = { method, headers, credentials: TOKEN_MODE ? 'omit' : 'include', ...extra };
@@ -258,8 +271,9 @@
       </form></div>`;
     if (modal.step === 'city')
       return `<div class="overlay"><form class="card" data-form="city" novalidate>
-        <h2>وين ساكن؟</h2><p>اختر محافظتك لتكتمل بيانات حسابك.</p>
-        <select name="city" required>${cityOptions('')}</select>
+        <h2>وين ساكن؟</h2><p>اختر منطقتك لتكتمل بيانات حسابك. بنحتاجها بس لنعرف من وين طلابنا ونخدمهم أحسن، وما بنطلب عنوانك بالتفصيل.</p>
+        <select name="city" id="city" required>${cityOptions(user ? user.city : '')}</select>
+        ${areaFields(user ? user.city : '', '', '')}
         <div class="err"></div>
         <div class="row"><button class="btn primary" type="submit">حفظ</button><button class="btn" type="button" data-act="close">لاحقاً</button></div>
       </form></div>`;
@@ -284,6 +298,7 @@
         <label for="name">الاسم الكامل</label><input id="name" name="name" maxlength="50" autocomplete="name" required>
         <label for="level">${levelLabel}</label><select id="level" name="level" required>${levelOptions(null)}</select>
         <label for="city">المحافظة</label><select id="city" name="city" required>${cityOptions('')}</select>
+        ${areaFields('', '', '')}
         <div class="err"></div>
         <div class="row"><button class="btn primary" type="submit">إنشاء الحساب</button></div>
       </form></div>`;
@@ -314,6 +329,7 @@
         <label for="name" style="margin-top:0;text-align:right">الاسم</label><input id="name" name="name" maxlength="50" value="${esc(user.name)}" required>
         <label for="level" style="text-align:right">${levelLabel}</label><select id="level" name="level">${levelOptions(user)}</select>
         <label for="city" style="text-align:right">المحافظة</label><select id="city" name="city">${cityOptions(user.city)}</select>
+        ${areaFields(user.city, user.area, user.hood)}
         <div class="err"></div>
         <div class="row"><button class="btn primary" type="submit">حفظ</button><button class="btn" type="button" data-act="cancelEdit">إلغاء</button></div>
       </form></div>`;
@@ -385,7 +401,7 @@
   }
 
   function askCity() {
-    if (!user || user.city || modal) return;
+    if (!user || modal || (user.city && (user.area || user.city === 'خارج الأردن' || !(AREAS && AREAS[user.city])))) return;
     let skipped = false;
     try { skipped = sessionStorage.getItem('sa_city_skip') === '1'; } catch {}
     if (skipped) return;
@@ -398,10 +414,11 @@
   const forms = {
     async city(f) {
       if (!f.city.value) return showErr('اختر المحافظة');
+      if (needArea(f)) return showErr('اختر منطقتك');
       busy(f, true);
       showErr('');
       try {
-        const d = await call('PATCH', '/api/me', { city: f.city.value });
+        const d = await call('PATCH', '/api/me', { city: f.city.value, area: f.area ? f.area.value : '', hood: f.hood ? f.hood.value : '' });
         user = d.user;
         modal = null;
         render();
@@ -466,7 +483,8 @@
       showErr('');
       try {
         if (!f.city.value) { busy(f, false); return showErr('اختر محافظتك'); }
-        const d = await call('POST', '/api/auth/register', { signupToken: modal.signupToken, name: f.name.value, city: f.city.value, ...lv });
+        if (needArea(f)) { busy(f, false); return showErr('اختر منطقتك'); }
+        const d = await call('POST', '/api/auth/register', { signupToken: modal.signupToken, name: f.name.value, city: f.city.value, area: f.area ? f.area.value : '', hood: f.hood ? f.hood.value : '', ...lv });
         keepToken(d);
         setUser(d.user, 'student:login');
       } catch (e) {
@@ -478,7 +496,8 @@
       busy(f, true);
       showErr('');
       try {
-        const body = { name: f.name.value, city: f.city.value };
+        if (needArea(f)) { busy(f, false); return showErr('اختر منطقتك'); }
+        const body = { name: f.name.value, city: f.city.value, area: f.area ? f.area.value : '', hood: f.hood ? f.hood.value : '' };
         const lv = levelPayload(f.level.value);
         if (lv) Object.assign(body, lv);
         const d = await call('PATCH', '/api/me', body);
@@ -566,6 +585,7 @@
     });
     root.addEventListener('change', (e) => {
       if (e.target.matches('input[type=file]')) uploadPhoto(e.target.files[0]);
+      if (e.target.matches('select[name=city]')) { const fm = e.target.closest('form'); const bx = fm && fm.querySelector('.areaBox'); if (bx) bx.innerHTML = areaInner(e.target.value, '', ''); }
     });
   }
   document.addEventListener('click', (e) => {
