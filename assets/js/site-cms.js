@@ -470,54 +470,61 @@
   }
 
   // ---------- آراء الطلاب ----------
-  // ---------- الطالب بيكتب رأيه (بينراجع من الأستاذ قبل ما يظهر) ----------
+  // ---------- الطالب بيكتب رأيه (بينراجع من الأستاذ قبل ما يظهر): زر صغير بيفتح نافذة ----------
   function setupTestiForm(){
     var view = document.getElementById('view-testimonials'); if (!view || view.querySelector('#testiForm')) return;
     var grid = view.querySelector('.testi-grid'); if (!grid) return;
-    var box = el('div'); box.id = 'testiForm';
-    box.style.cssText = 'max-width:760px;margin:0 auto 34px;padding:22px;border:1px solid rgba(255,255,255,.14);border-radius:16px;background:rgba(255,255,255,.04)';
-    grid.parentNode.insertBefore(box, grid);
-    var stars = 5, anon = false;
+    var bar = el('div'); bar.id = 'testiForm'; bar.style.cssText = 'text-align:center;margin:0 auto 26px';
+    grid.parentNode.insertBefore(bar, grid);
     function A(){ return window.StudentAccount; }
-    function btn(t, primary){ var b = el('button', '', t); b.type = 'button'; b.style.cssText = 'font:inherit;font-weight:800;cursor:pointer;border-radius:10px;padding:10px 18px;border:1px solid #fbbf24;' + (primary ? 'background:#fbbf24;color:#111' : 'background:transparent;color:#fbbf24'); return b; }
-    function draw(){
-      box.textContent = '';
-      var h = el('h3', '', 'شاركنا رأيك بالأستاذ'); h.style.cssText = 'margin:0 0 6px;font-size:20px'; box.appendChild(h);
+    function btn(t, primary){ var b = el('button', '', t); b.type = 'button'; b.style.cssText = 'font:inherit;font-weight:800;cursor:pointer;border-radius:12px;padding:12px 24px;border:1px solid #fbbf24;' + (primary ? 'background:#fbbf24;color:#111' : 'background:transparent;color:#fbbf24'); return b; }
+    var open = btn('✍️ اكتب رأيك الآن', true);
+    open.onclick = function(){
       var u = A() && A().getUser && A().getUser();
-      if (!u){
-        var p = el('p', '', 'سجّل دخولك بحسابك لتكتب رأيك.'); p.style.cssText = 'opacity:.8;margin:0 0 12px'; box.appendChild(p);
-        var b = btn('تسجيل الدخول', true); b.onclick = function(){ try { A().openLogin('سجّل دخولك لتكتب رأيك'); } catch(e){} }; box.appendChild(b); return;
-      }
+      if (!u){ try { A().openLogin('سجّل دخولك لتكتب رأيك'); } catch(e){} return; }
+      openModal(u);
+    };
+    bar.appendChild(open);
+    function openModal(u){
+      var stars = 5, anon = false;
+      var ov = el('div'); ov.style.cssText = 'position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:16px';
+      var box = el('div'); box.setAttribute('dir', 'rtl'); box.style.cssText = 'width:100%;max-width:520px;max-height:92vh;overflow:auto;background:#141c33;color:#f5f1e6;border:1px solid rgba(255,255,255,.16);border-radius:18px;padding:22px;box-shadow:0 20px 60px #000a';
+      ov.appendChild(box);
+      function close(){ ov.remove(); }
+      ov.addEventListener('click', function(e){ if (e.target === ov) close(); });
+      var h = el('h3', '', 'شاركنا رأيك بالأستاذ'); h.style.cssText = 'margin:0 0 6px;font-size:20px'; box.appendChild(h);
       var p2 = el('p', '', 'رأيك بيوصل للأستاذ أولاً، وبيظهر بالموقع بعد موافقته.'); p2.style.cssText = 'opacity:.75;margin:0 0 14px;font-size:14px'; box.appendChild(p2);
-      var ta = el('textarea'); ta.maxLength = 500; ta.rows = 4; ta.placeholder = 'اكتب رأيك هنا…';
-      ta.style.cssText = 'width:100%;box-sizing:border-box;border-radius:12px;padding:12px;font:inherit;background:rgba(0,0,0,.25);color:inherit;border:1px solid rgba(255,255,255,.2);resize:vertical';
+      var ta = el('textarea'); ta.maxLength = 500; ta.rows = 5; ta.placeholder = 'اكتب رأيك هنا…';
+      ta.style.cssText = 'width:100%;box-sizing:border-box;border-radius:12px;padding:12px;font:inherit;background:rgba(0,0,0,.3);color:inherit;border:1px solid rgba(255,255,255,.2);resize:vertical';
       box.appendChild(ta);
-      var row = el('div'); row.style.cssText = 'display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:12px 0';
-      var st = el('div'); st.style.cssText = 'font-size:26px;cursor:pointer;letter-spacing:2px;direction:ltr';
-      function paintStars(){ st.textContent = ''; for (var i = 1; i <= 5; i++){ (function(n){ var sp = el('span', '', '★'); sp.style.color = n <= stars ? '#fbbf24' : 'rgba(255,255,255,.25)'; sp.onclick = function(){ stars = n; paintStars(); }; st.appendChild(sp); })(i); } }
-      paintStars(); row.appendChild(st);
-      var opts = el('div'); opts.style.cssText = 'display:flex;gap:16px;flex-wrap:wrap';
+      var st = el('div'); st.style.cssText = 'font-size:30px;cursor:pointer;letter-spacing:3px;direction:ltr;margin:12px 0 4px;text-align:right';
+      function paint(){ st.textContent = ''; for (var i = 1; i <= 5; i++){ (function(n){ var sp = el('span', '', '★'); sp.style.color = n <= stars ? '#fbbf24' : 'rgba(255,255,255,.25)'; sp.onclick = function(){ stars = n; paint(); }; st.appendChild(sp); })(i); } }
+      paint(); box.appendChild(st);
+      var opts = el('div'); opts.style.cssText = 'display:flex;gap:18px;flex-wrap:wrap;margin:10px 0 14px';
       [[false, 'باسمي (' + (u.name || '') + ')'], [true, 'بدون اسم']].forEach(function(o){
         var l = el('label'); l.style.cssText = 'display:flex;gap:6px;align-items:center;cursor:pointer';
         var r = document.createElement('input'); r.type = 'radio'; r.name = 'testiAnon'; r.checked = anon === o[0]; r.onchange = function(){ anon = o[0]; };
         l.appendChild(r); l.appendChild(el('span', '', o[1])); opts.appendChild(l);
       });
-      row.appendChild(opts); box.appendChild(row);
-      var msg = el('div'); msg.style.cssText = 'min-height:22px;margin-bottom:8px;font-weight:700'; 
-      var send = btn('إرسال الرأي', true);
+      box.appendChild(opts);
+      var msg = el('div'); msg.style.cssText = 'min-height:22px;margin-bottom:8px;font-weight:700'; box.appendChild(msg);
+      var row = el('div'); row.style.cssText = 'display:flex;gap:10px';
+      var send = btn('إرسال الرأي', true), cancel = btn('إلغاء', false);
+      cancel.onclick = close;
       send.onclick = function(){
         var t = ta.value.trim();
         if (t.length < 10){ msg.textContent = 'اكتب رأيك بجملة أو جملتين على الأقل.'; msg.style.color = '#f87171'; return; }
         send.disabled = true; msg.textContent = 'عم يرسل…'; msg.style.color = 'inherit';
         A().call('POST', '/api/me/testimonial', { text: t, stars: stars, anonymous: anon }).then(function(){
-          box.textContent = ''; var ok = el('p', '', 'وصل رأيك، شكراً إلك 🌟 رح يظهر بالموقع بعد ما يوافق عليه الأستاذ.'); ok.style.cssText = 'margin:0;font-weight:800;color:#86efac'; box.appendChild(el('h3', '', 'شاركنا رأيك بالأستاذ')); box.appendChild(ok);
+          box.textContent = '';
+          box.appendChild(el('h3', '', 'وصل رأيك، شكراً إلك 🌟'));
+          var ok = el('p', '', 'رح يظهر بالموقع بعد ما يوافق عليه الأستاذ.'); ok.style.cssText = 'color:#86efac;font-weight:700'; box.appendChild(ok);
+          var c = btn('تمام', true); c.onclick = close; box.appendChild(c);
         }).catch(function(e){ send.disabled = false; msg.textContent = (e && e.message) || 'تعذّر الإرسال، جرّب مرة ثانية'; msg.style.color = '#f87171'; });
       };
-      box.appendChild(msg); box.appendChild(send);
+      row.appendChild(send); row.appendChild(cancel); box.appendChild(row);
+      document.body.appendChild(ov); ta.focus();
     }
-    draw();
-    ['student:login', 'student:restore', 'student:logout'].forEach(function(ev){ window.addEventListener(ev, draw); });
-    setTimeout(draw, 1500);
   }
   setupTestiForm();
 
