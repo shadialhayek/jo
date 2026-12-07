@@ -15,50 +15,6 @@
     return /^https?:\/\//i.test(u) ? u : '';
   }
 
-  // ---------- روابط مباشرة للامتحانات والملفات ----------
-  function safeId(id){ return String(id || '').replace(/[^A-Za-z0-9_-]/g, ''); }
-  function baseUrl(){ return location.origin + location.pathname; }
-  function copyText(text, btn, label){
-    var done = function(){
-      try { var t = document.getElementById('linkToast'); if (t){ t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); }, 1800); } } catch(e){}
-      if (btn){ var old = label; btn.textContent = 'تم النسخ ✓'; setTimeout(function(){ btn.textContent = old; }, 1800); }
-    };
-    var fallback = function(){
-      try {
-        var ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0;top:0;left:0';
-        document.body.appendChild(ta); ta.select(); var ok = document.execCommand('copy'); ta.remove();
-        if (ok) return done();
-      } catch(e){}
-      window.prompt('انسخ الرابط:', text);
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
-  }
-  function linkBtn(hash){
-    var label = '🔗 نسخ الرابط';
-    var b = el('button', 'item-card-btn alt', label); b.type = 'button'; b.setAttribute('data-copylink', hash);
-    b.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); copyText(baseUrl() + hash, b, label); });
-    return b;
-  }
-  // فتح الكرت من رابط مباشر: #eschool/2010/<id> | #lessons/2010/<id> | #question-bank/2010/<id>
-  var deepDone = '';
-  function openDeepLink(){
-    var h = location.hash || '';
-    var m = /^#(lessons|eschool|question-bank)\/(\d{4})\/([A-Za-z0-9_-]+)$/.exec(h);
-    if (!m || deepDone === h || !document.getElementById('view-' + m[1])) return;
-    var card = null;
-    $all('#view-' + m[1] + ' .item-card[data-cms]').forEach(function(c){ if (safeId(c.getAttribute('data-cms')) === m[3]) card = c; });
-    if (!card) return;
-    deepDone = h;
-    var panel = card.closest('.gen-panel');
-    if (panel && panel.hidden){ var g = document.querySelector('#view-' + m[1] + ' .gen-card[data-gen="' + m[2] + '"]'); if (g) g.click(); }
-    try { history.replaceState(history.state, '', h); } catch(e){}
-    setTimeout(function(){
-      card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      card.style.transition = 'box-shadow .3s'; card.style.boxShadow = '0 0 0 3px #FDBA21';
-      setTimeout(function(){ card.style.boxShadow = ''; }, 3500);
-    }, 250);
-  }
-
   // ---------- الإعلانات (نص / صورة / فيديو، شريط أو نافذة منبثقة، قابل للضغط أو لا، لفئة محددة) ----------
   var adsData = null, adsLegacy = null, popTimer = null, popOpen = false;
   var AD_CSS = '' +
@@ -339,6 +295,7 @@
   }
 
   // ---------- دروس وأوراق عمل وملفات ----------
+  var VID = /^\/v\/([a-f0-9]{16})$/;
   function applyResources(r){
     $all('[data-cms]').forEach(function(n){ n.remove(); });
     $all('.item-card').forEach(function(c){ c.style.display = ''; });
@@ -347,14 +304,14 @@
     if (!r) return;
     var hide = {}; (r.hideTitles || []).forEach(function(t){ hide[t] = true; });
     $all('.item-card').forEach(function(c){
-      var h3 = c.querySelector('h3');
-      if (h3 && hide[h3.textContent.trim()]) c.style.display = 'none';
+      if (c.querySelector('h3') && hide[origTitle(c)]) c.style.display = 'none';
     });
     (r.items || []).slice().reverse().forEach(function(it){
       if (it.hidden) return;
       var root = it.kind === 'lesson' ? '#view-lessons' : it.kind === 'qbank' ? '#view-question-bank' : '#view-eschool';
       var list = document.querySelector(root + ' .gen-panel[data-gen="' + it.gen + '"] .item-card-list');
-      var url = safeUrl(it.url);
+      var vm = VID.exec(String(it.url || ''));
+      var url = vm ? '#v-' + vm[1] : safeUrl(it.url);
       if (!list || !url) return;
       var card = el('div', 'item-card'); card.setAttribute('data-cms', it.id || '1');
       var body = el('div', 'item-card-body');
@@ -384,19 +341,17 @@
           db = el('button', 'item-card-btn', 'تحميل ⬇'); db.type = 'button'; db.setAttribute('onclick', "wsDownload('" + wid + "')");
         }
         btns.appendChild(vb); btns.appendChild(db);
-        btns.appendChild(linkBtn('#' + (it.kind === 'lesson' ? 'lessons' : it.kind === 'qbank' ? 'question-bank' : 'eschool') + '/' + it.gen + '/' + safeId(it.id)));
         card.appendChild(body); card.appendChild(btns);
       } else {
         var a = el('a', 'item-card-btn', it.kind === 'lesson' ? 'شاهد الحصة ›' : 'افتح الملف ›');
         a.href = url; a.target = '_blank'; a.rel = 'noopener';
-        var btns2 = el('div', 'item-card-btns'); btns2.appendChild(a);
-        btns2.appendChild(linkBtn('#' + (it.kind === 'lesson' ? 'lessons' : it.kind === 'qbank' ? 'question-bank' : 'eschool') + '/' + it.gen + '/' + safeId(it.id)));
-        card.appendChild(body); card.appendChild(btns2);
+        if (vm){ a.removeAttribute('target'); a.setAttribute('data-vid', vm[1]); a.setAttribute('data-vtitle', it.title || ''); }
+        else if (it.kind === 'lesson'){ a.setAttribute('data-vtitle', it.title || ''); }
+        card.appendChild(body); card.appendChild(a);
       }
       list.insertBefore(card, list.firstChild);
       $all(':scope > p', list).forEach(function(p){ p.style.display = 'none'; });
     });
-    try { openDeepLink(); } catch(e){}
   }
 
   // ---------- امتحانات: مواعيد الفتح والإخفاء ----------
@@ -616,8 +571,7 @@
       });
       cd.appendChild(boxes); body.appendChild(cd);
       var a = el('a', 'item-card-btn', 'ابدأ الامتحان ›'); a.href = '#'; a.setAttribute('onclick', "exOpen('" + id + "'); return false;");
-      var ebtns = el('div', 'item-card-btns'); ebtns.appendChild(a); ebtns.appendChild(linkBtn('#exams/' + (it.gen || '2010') + '/' + id));
-      card.appendChild(body); card.appendChild(ebtns);
+      card.appendChild(body); card.appendChild(a);
       list.insertBefore(card, list.firstChild);
     }
     // نافذة الامتحان
@@ -724,7 +678,7 @@
       .replace(/[^0-9A-Za-z\u0621-\u064A]+/g, '').toLowerCase();
   }
   function cardKey(c){
-    var h3 = c.querySelector('h3'); return h3 ? looseKey(h3.textContent) : '';
+    return c.querySelector('h3') ? looseKey(origTitle(c)) : '';
   }
   function applyOrder(o){
     var lists = (o && o.lists) || {};
@@ -744,11 +698,179 @@
     });
   }
 
+  // ---------- البطاقات القديمة (الأصلية بالـHTML): بنحفظ قيمها الأصلية قبل أي تعديل ----------
+  function origTitle(c){
+    var o = c.getAttribute('data-ot'); if (o != null) return o;
+    var h3 = c.querySelector('h3'); return h3 ? h3.textContent.trim() : '';
+  }
+  function markCards(){
+    $all('.item-card:not([data-cms])').forEach(function(c){
+      if (c.getAttribute('data-ot') != null) return;
+      var h3 = c.querySelector('h3'); if (!h3) return;
+      c.setAttribute('data-ot', h3.textContent.trim());
+      var b = c.querySelector('.item-card-badge'); if (b) c.setAttribute('data-ob', b.textContent);
+      var p = c.querySelector('.item-card-body > p'); if (p) c.setAttribute('data-od', p.textContent);
+      var a = c.querySelector(':scope > a.item-card-btn[href]');
+      if (a && a.getAttribute('href') !== '#') c.setAttribute('data-ou', a.getAttribute('href'));
+    });
+  }
+  // تعديل بطاقة قديمة: العنوان، الشارة، الوصف، رابط الفيديو، إخفاء. المفتاح = العنوان الأصلي بعد التبسيط (looseKey).
+  function applyCardEdits(ce){
+    var items = (ce && ce.items) || {};
+    $all('.item-card[data-ot]').forEach(function(c){
+      var e = items[looseKey(c.getAttribute('data-ot'))] || {};
+      var h3 = c.querySelector('h3'), b = c.querySelector('.item-card-badge'), p = c.querySelector('.item-card-body > p'), a = c.querySelector(':scope > a.item-card-btn[href]');
+      if (h3) h3.textContent = e.title || c.getAttribute('data-ot');
+      if (b && c.hasAttribute('data-ob')) b.textContent = e.badge || c.getAttribute('data-ob');
+      if (p && c.hasAttribute('data-od')) p.textContent = e.desc || c.getAttribute('data-od');
+      if (a && c.hasAttribute('data-ou')) a.setAttribute('href', safeUrl(e.url) || c.getAttribute('data-ou'));
+      c.style.display = e.hidden ? 'none' : (c.getAttribute('data-hid') === '1' ? 'none' : c.style.display);
+    });
+  }
+
+  // ---------- نصوص وصور الموقع العامة (الاسم، صورة الأستاذ، اللوجو، العناوين، القائمة، الفوتر…) ----------
+  // كل عنصر قابل للتعديل عليه data-cms-key (موسوم بسكربت tag_pages.py). لما تنحذف القيمة من الداشبورد بيرجع الأصلي.
+  var contentOrig = new WeakMap();
+  var INLINE_TAGS = { EM: 1, B: 1, STRONG: 1, I: 1, BR: 1 };
+  function nodeMode(n){
+    var inl = false;
+    for (var c = n.firstElementChild; c; c = c.nextElementSibling){
+      if (!INLINE_TAGS[c.tagName]) return 'last';
+      inl = true;
+    }
+    return inl ? 'html' : 'plain';
+  }
+  // بنهرّب كل شي ونرجّع بس em/b/strong/i/br
+  function liteHtml(s){
+    s = String(s).replace(/&(?!(?:[a-z]+|#\d+|#x[0-9a-f]+);)/gi, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    s = s.replace(/&lt;(\/?)(em|b|strong|i)&gt;/gi, '<$1$2>').replace(/&lt;br\s*\/?&gt;/gi, '<br>');
+    return s.replace(/\n/g, '<br>');
+  }
+  function setNodeText(n, val){
+    var mode = nodeMode(n);
+    if (mode === 'last'){
+      var w = document.createTreeWalker(n, NodeFilter.SHOW_TEXT, null), last = null, t;
+      while ((t = w.nextNode())) if (t.nodeValue.trim()) last = t;
+      if (!last) return;
+      var m = /^(\s*)[\s\S]*?(\s*)$/.exec(last.nodeValue);
+      last.nodeValue = (m ? m[1] : '') + String(val).replace(/\s*\n\s*/g, ' ') + (m ? m[2] : '');
+    } else if (mode === 'html' || /[\n<]/.test(val)){
+      n.innerHTML = liteHtml(val);
+    } else {
+      n.textContent = val;
+    }
+  }
+  function applyContent(c){
+    var texts = (c && c.texts) || {}, imgs = (c && c.imgs) || {}, hide = {};
+    ((c && c.hide) || []).forEach(function(k){ hide[k] = 1; });
+    $all('[data-cms-key]').forEach(function(n){
+      var k = n.getAttribute('data-cms-key'), o = contentOrig.get(n);
+      if (n.tagName === 'IMG'){
+        var src = imgs[k] ? imgSrc(imgs[k]) : '';
+        if (src){
+          if (!o) contentOrig.set(n, { src: n.getAttribute('src'), srcset: n.getAttribute('srcset') });
+          n.setAttribute('src', src); n.removeAttribute('srcset');
+        } else if (o){
+          n.setAttribute('src', o.src); if (o.srcset) n.setAttribute('srcset', o.srcset);
+          contentOrig.delete(n);
+        }
+      } else {
+        var v = texts[k];
+        if (typeof v === 'string' && v){
+          if (!o) contentOrig.set(n, { html: n.innerHTML });
+          setNodeText(n, v);
+        } else if (o){
+          n.innerHTML = o.html; contentOrig.delete(n);
+        }
+      }
+      if (hide[k]){ n.style.display = 'none'; n.setAttribute('data-cms-h', '1'); }
+      else if (n.getAttribute('data-cms-h')){ n.style.display = ''; n.removeAttribute('data-cms-h'); }
+    });
+  }
+
+  // ---------- مشغّل الحصص داخل الموقع (فيديو مرفوع أو رابط يوتيوب/فيسبوك/فيميو) بدون ما يطلع الطالب من الموقع ----------
+  var PLAYER_CSS = '' +
+    '#cmsPlayer{position:fixed;inset:0;z-index:100000;background:rgba(3,8,20,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;-webkit-user-select:none;user-select:none}' +
+    '#cmsPlayer .pl-top{width:100%;max-width:1100px;display:flex;align-items:center;justify-content:space-between;gap:10px;color:#fff;padding:6px 4px 10px;font-weight:800;font-size:1.05rem}' +
+    '#cmsPlayer .pl-x{background:#FDBA21;color:#0B1220;border:0;border-radius:10px;padding:8px 16px;font-weight:900;cursor:pointer;font-family:inherit}' +
+    '#cmsPlayer .pl-box{position:relative;width:100%;max-width:1100px;background:#000;border-radius:12px;overflow:hidden;box-shadow:0 30px 70px -20px #000}' +
+    '#cmsPlayer video,#cmsPlayer iframe{display:block;width:100%;max-height:78vh;aspect-ratio:16/9;border:0;background:#000}' +
+    '#cmsPlayer .pl-msg{color:#fff;padding:60px 20px;text-align:center;font-weight:700;line-height:1.9}' +
+    '#cmsPlayer .pl-wm{position:absolute;z-index:3;pointer-events:none;color:rgba(255,255,255,.34);font-weight:800;font-size:clamp(11px,1.6vw,16px);text-shadow:0 0 4px rgba(0,0,0,.6);white-space:nowrap;transition:top 2s ease,left 2s ease;direction:ltr}';
+  var plStyle = false;
+  function closePlayer(){
+    var p = document.getElementById('cmsPlayer'); if (!p) return;
+    var v = p.querySelector('video'); if (v){ try { savePos(p, v); v.pause(); v.removeAttribute('src'); v.load(); } catch(e){} }
+    if (p._wm) clearInterval(p._wm);
+    p.remove(); document.body.style.overflow = '';
+  }
+  function posKey(id){ return 'cms_pos_' + id; }
+  function savePos(p, v){ try { if (p._vid && v.currentTime > 5 && v.currentTime < (v.duration || 1e9) - 10) localStorage.setItem(posKey(p._vid), String(Math.floor(v.currentTime))); else if (p._vid) localStorage.removeItem(posKey(p._vid)); } catch(e){} }
+  function watermark(box){
+    var u = curUser(); if (!u) return;
+    var tag = el('div', 'pl-wm', (u.name || '') + ' · ' + String(u.phone || '').replace(/\D/g, '').slice(-4));
+    box.appendChild(tag);
+    function mv(){ tag.style.top = (6 + Math.random() * 78) + '%'; tag.style.left = (4 + Math.random() * 62) + '%'; }
+    mv(); return setInterval(mv, 7000);
+  }
+  function openPlayer(opts){
+    closePlayer();
+    if (!plStyle){ var st = document.createElement('style'); st.textContent = PLAYER_CSS; document.head.appendChild(st); plStyle = true; }
+    var p = el('div'); p.id = 'cmsPlayer'; p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true');
+    var top = el('div', 'pl-top'); top.appendChild(el('span', '', opts.title || 'الحصة'));
+    var x = el('button', 'pl-x', 'إغلاق ✕'); x.type = 'button'; x.addEventListener('click', closePlayer); top.appendChild(x);
+    var box = el('div', 'pl-box'); p.appendChild(top); p.appendChild(box);
+    p.addEventListener('click', function(e){ if (e.target === p) closePlayer(); });
+    document.addEventListener('keydown', function esc(e){ if (e.key === 'Escape'){ closePlayer(); document.removeEventListener('keydown', esc); } });
+    document.body.appendChild(p); document.body.style.overflow = 'hidden';
+    box.appendChild(el('div', 'pl-msg', 'عم يحمّل الحصة…'));
+    function fail(m){ box.textContent = ''; box.appendChild(el('div', 'pl-msg', m)); }
+    if (opts.vid){
+      var A = window.StudentAccount;
+      if (!A || !A.call) return fail('سجّل دخولك لتشاهد الحصة.');
+      A.call('POST', '/api/me/video-ticket', { id: opts.vid }).then(function(r){
+        var v = el('video'); v.controls = true; v.playsInline = true; v.setAttribute('playsinline', ''); v.preload = 'metadata';
+        v.setAttribute('controlsList', 'nodownload noplaybackrate'); v.setAttribute('disablePictureInPicture', ''); v.disablePictureInPicture = true;
+        v.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+        v.addEventListener('error', function(){ fail('تعذّر تشغيل الحصة. أغلق النافذة وافتحها من جديد.'); });
+        v.src = API + r.url; p._vid = opts.vid;
+        try { var pos = Number(localStorage.getItem(posKey(opts.vid))); if (pos > 0) v.addEventListener('loadedmetadata', function(){ try { v.currentTime = pos; } catch(e){} }, { once: true }); } catch(e){}
+        v.addEventListener('pause', function(){ savePos(p, v); });
+        box.textContent = ''; box.appendChild(v); p._wm = watermark(box);
+      }).catch(function(e){ fail((e && e.message) || 'تعذّر فتح الحصة'); });
+    } else {
+      var node = videoNode(opts.url);
+      if (!node) return fail('هاي الحصة ما بتنفتح داخل الموقع.');
+      box.textContent = ''; box.appendChild(node); p._wm = watermark(box);
+    }
+  }
+  // أي زر «شاهد الحصة» (قديم أو جديد) بصفحة الحصص بيفتح المشغّل الداخلي. ملاحظة: بوابة تسجيل الدخول بـcore.js بتشتغل قبلنا وبتوقف الضغطة لو الطالب مش مسجّل.
+  document.addEventListener('click', function(e){
+    var a = e.target.closest ? e.target.closest('#view-lessons a.item-card-btn') : null;
+    if (!a) return;
+    var vid = a.getAttribute('data-vid'), href = a.getAttribute('href') || '';
+    var title = a.getAttribute('data-vtitle') || (a.closest('.item-card') && a.closest('.item-card').querySelector('h3') ? a.closest('.item-card').querySelector('h3').textContent : '');
+    if (vid){ e.preventDefault(); e.stopPropagation(); openPlayer({ vid: vid, title: title }); return; }
+    if (/^https?:\/\//i.test(href) && videoNode(href)){ e.preventDefault(); e.stopPropagation(); openPlayer({ url: href, title: title }); }
+  }, true);
+
+  // ---------- ألوان الموقع من الداشبورد (متغيرات CSS) ----------
+  var themeSet = [];
+  function applyTheme(t){
+    var vars = (t && t.vars) || {}, root = document.documentElement;
+    themeSet.forEach(function(k){ if (!(k in vars)) root.style.removeProperty(k); });
+    themeSet = Object.keys(vars);
+    themeSet.forEach(function(k){ if (/^--[a-z0-9-]+$/.test(k) && /^#[0-9a-f]{6}$/i.test(vars[k])) root.style.setProperty(k, vars[k]); });
+  }
+
   var lastCms = null;
 
   function apply(c){
     if (!c) return;
     lastCms = c;
+    try { applyTheme(c.theme); } catch(e){ console.warn('cms theme', e); }
+    try { markCards(); } catch(e){ console.warn('cms mark', e); }
+    try { applyContent(c.content); } catch(e){ console.warn('cms content', e); }
     try { applyAds(c); } catch(e){ console.warn('cms ads', e); }
     try { applyCardPopup(c.cardpopup); } catch(e){ console.warn('cms cardpopup', e); }
     try { applyTiles(c.tiles); } catch(e){ console.warn('cms tiles', e); }
@@ -762,6 +884,7 @@
     try { applyTestimonials(c.testimonials); } catch(e){ console.warn('cms testimonials', e); }
     try { applyCustomExams(c.examlist); } catch(e){ console.warn('cms custom exams', e); }
     try { applyOrder(c.order); } catch(e){ console.warn('cms order', e); }
+    try { applyCardEdits(c.cardedits); } catch(e){ console.warn('cms cardedits', e); }
   }
 
   try { var cached = JSON.parse(localStorage.getItem(CACHE) || 'null'); if (cached) apply(cached); } catch(e){}

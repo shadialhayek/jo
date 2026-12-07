@@ -42,11 +42,7 @@
     btn.addEventListener('click', function(){
       const view = btn.closest('.view');
       if (!view) return;
-      try {
-        const v = view.id.replace('view-', ''), cur = (location.hash || '').replace(/^#/, '').split('/');
-        const keep = (cur[0] === v && cur[1] === btn.dataset.gen && cur[2]) ? '/' + cur[2] : '';   // نحافظ على رابط الامتحان/الملف المباشر
-        history.replaceState(history.state, '', '#' + v + '/' + btn.dataset.gen + keep);
-      } catch(e){}
+      try { history.replaceState(history.state, '', '#' + view.id.replace('view-', '') + '/' + btn.dataset.gen); } catch(e){}
     });
   });
   document.querySelectorAll('.gen-back').forEach(function(btn){

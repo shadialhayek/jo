@@ -873,3 +873,12 @@
 .qx-opt .qx-t{overflow:visible;min-width:0}
 .qx-opts .qx-opt{overflow:visible !important}
 .pdfx .qx-tex, .pdf-doc .qx-tex, .print-target .qx-tex{overflow:visible;line-height:1.8;padding:4px 0}
+
+/* ===== توسيط المربعات والكروت مهما تغيّر عددها (حذف/إضافة/إخفاء من الأدمن) ===== */
+.social-grid, .home-grid .home-grid-boxes{display:flex; flex-wrap:wrap; justify-content:center; --gap:16px; gap:var(--gap);}
+.social-grid{--cols:6;}
+.home-grid .home-grid-boxes{--cols:5;}
+.social-grid > *, .home-grid .home-grid-boxes > *{flex:0 0 calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols)); max-width:calc((100% - (var(--cols) - 1) * var(--gap)) / var(--cols)); min-width:0; box-sizing:border-box;}
+@media (max-width:1000px){ .home-grid .home-grid-boxes{--cols:3;} }
+@media (max-width:900px){ .social-grid{--cols:2;} }
+@media (max-width:780px){ .home-grid .home-grid-boxes{--cols:2; --gap:12px;} }

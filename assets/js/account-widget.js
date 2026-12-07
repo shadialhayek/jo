@@ -81,8 +81,21 @@
   }
   const levelText = (u) => (TRACKS ? u.track || u.gradeLabel : u.gradeLabel) || '';
 
+  // معرّف ثابت للجهاز (بيحدّد حد الأجهزة المسموحة للحساب)
+  const DEV_KEY = 'sa_device_id';
+  let DEVICE_ID = '';
+  try { DEVICE_ID = localStorage.getItem(DEV_KEY) || ''; } catch {}
+  if (!/^[A-Za-z0-9]{16,64}$/.test(DEVICE_ID)) {
+    const a = new Uint8Array(20);
+    (window.crypto || window.msCrypto).getRandomValues(a);
+    DEVICE_ID = Array.from(a, (b) => (b % 36).toString(36)).join('');
+    try { localStorage.setItem(DEV_KEY, DEVICE_ID); } catch {}
+  }
+  const CITIES = ['عمّان', 'إربد', 'الزرقاء', 'البلقاء', 'مأدبا', 'الكرك', 'الطفيلة', 'معان', 'العقبة', 'جرش', 'عجلون', 'المفرق', 'خارج الأردن'];
+  const cityOptions = (cur) => `<option value="">اختر محافظتك</option>` + CITIES.map((c) => `<option${c === cur ? ' selected' : ''}>${c}</option>`).join('');
+
   async function call(method, url, body, raw, extra) {
-    const headers = {};
+    const headers = { 'X-Device-Id': DEVICE_ID };
     const opts = { method, headers, credentials: TOKEN_MODE ? 'omit' : 'include', ...extra };
     const t = TOKEN_MODE ? tokenGet() : null;
     if (t) headers.Authorization = 'Bearer ' + t;
@@ -243,6 +256,13 @@
         <div class="row"><button class="btn primary" type="submit">تأكيد</button></div>
         <div class="between"><button class="link" type="button" data-act="resend" disabled>إعادة الإرسال</button><button class="link" type="button" data-act="changePhone">تغيير الرقم</button></div>
       </form></div>`;
+    if (modal.step === 'city')
+      return `<div class="overlay"><form class="card" data-form="city" novalidate>
+        <h2>وين ساكن؟</h2><p>اختر محافظتك لتكتمل بيانات حسابك.</p>
+        <select name="city" required>${cityOptions('')}</select>
+        <div class="err"></div>
+        <div class="row"><button class="btn primary" type="submit">حفظ</button><button class="btn" type="button" data-act="close">لاحقاً</button></div>
+      </form></div>`;
     if (modal.step === 'myprofile') return profileHtml();
     if (modal.step === 'newphone')
       return `<div class="overlay" data-act="overlay"><form class="card" data-form="newphone" novalidate>
@@ -263,6 +283,7 @@
         <h2>حساب جديد</h2><p>خطوة أخيرة: اكتب اسمك الكامل واختر ${TRACKS ? 'جيلك وفرعك' : 'صفك'}.</p>
         <label for="name">الاسم الكامل</label><input id="name" name="name" maxlength="50" autocomplete="name" required>
         <label for="level">${levelLabel}</label><select id="level" name="level" required>${levelOptions(null)}</select>
+        <label for="city">المحافظة</label><select id="city" name="city" required>${cityOptions('')}</select>
         <div class="err"></div>
         <div class="row"><button class="btn primary" type="submit">إنشاء الحساب</button></div>
       </form></div>`;
@@ -292,6 +313,7 @@
       return `<div class="menu"><form data-form="edit" novalidate>
         <label for="name" style="margin-top:0;text-align:right">الاسم</label><input id="name" name="name" maxlength="50" value="${esc(user.name)}" required>
         <label for="level" style="text-align:right">${levelLabel}</label><select id="level" name="level">${levelOptions(user)}</select>
+        <label for="city" style="text-align:right">المحافظة</label><select id="city" name="city">${cityOptions(user.city)}</select>
         <div class="err"></div>
         <div class="row"><button class="btn primary" type="submit">حفظ</button><button class="btn" type="button" data-act="cancelEdit">إلغاء</button></div>
       </form></div>`;
@@ -362,7 +384,33 @@
     render();
   }
 
+  function askCity() {
+    if (!user || user.city || modal) return;
+    let skipped = false;
+    try { skipped = sessionStorage.getItem('sa_city_skip') === '1'; } catch {}
+    if (skipped) return;
+    modal = { step: 'city' };
+    render();
+  }
+  window.addEventListener('student:login', () => setTimeout(askCity, 600));
+  window.addEventListener('student:restore', () => setTimeout(askCity, 4000));
+
   const forms = {
+    async city(f) {
+      if (!f.city.value) return showErr('اختر المحافظة');
+      busy(f, true);
+      showErr('');
+      try {
+        const d = await call('PATCH', '/api/me', { city: f.city.value });
+        user = d.user;
+        modal = null;
+        render();
+        emit('student:update', user);
+      } catch (e) {
+        showErr(e.message);
+        busy(f, false);
+      }
+    },
     async newphone(f) {
       showErr('');
       try {
@@ -417,7 +465,8 @@
       busy(f, true);
       showErr('');
       try {
-        const d = await call('POST', '/api/auth/register', { signupToken: modal.signupToken, name: f.name.value, ...lv });
+        if (!f.city.value) { busy(f, false); return showErr('اختر محافظتك'); }
+        const d = await call('POST', '/api/auth/register', { signupToken: modal.signupToken, name: f.name.value, city: f.city.value, ...lv });
         keepToken(d);
         setUser(d.user, 'student:login');
       } catch (e) {
@@ -429,7 +478,7 @@
       busy(f, true);
       showErr('');
       try {
-        const body = { name: f.name.value };
+        const body = { name: f.name.value, city: f.city.value };
         const lv = levelPayload(f.level.value);
         if (lv) Object.assign(body, lv);
         const d = await call('PATCH', '/api/me', body);
