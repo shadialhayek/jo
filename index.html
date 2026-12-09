@@ -51,7 +51,7 @@
 <link rel="preconnect" href="https://script.googleusercontent.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=20261207c">
-<link rel="stylesheet" href="assets/premium.css?v=20261209n">
+<link rel="stylesheet" href="assets/premium.css?v=20261209o">
 <script>(function(){var m={"groups": "groups.html", "testimonials": "testimonials.html", "gallery": "gallery.html", "honor-board": "honor-board.html", "schedule": "schedule.html", "question-bank": "question-bank.html", "contact-fast": "contact-fast.html", "exams": "exams.html", "live": "live.html", "lessons": "lessons.html", "eschool": "eschool.html"};function go(){var k=(location.hash||'').slice(1).split('/')[0];if(k&&m[k])location.replace(m[k]+location.search+location.hash);}go();addEventListener('hashchange',go);})();</script>
 </head>
 <body data-page="home">
@@ -395,6 +395,31 @@
   <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M8.5 7h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg>
   <span>حاسبة المعدل</span>
 </button>
+<button type="button" id="calcBot" tabindex="-1" aria-label="حاسبة المعدل" onclick="document.getElementById('calcFab').click()">
+  <svg viewBox="0 0 120 136" width="92" height="104" aria-hidden="true">
+    <defs>
+      <linearGradient id="rbH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d4a8f"/><stop offset="1" stop-color="#16264A"/></linearGradient>
+      <linearGradient id="rbG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD65C"/><stop offset="1" stop-color="#e29a0c"/></linearGradient>
+    </defs>
+    <ellipse cx="60" cy="131" rx="30" ry="4.5" fill="rgba(0,0,0,.35)"/>
+    <g class="rb-legs"><rect x="38" y="104" width="14" height="22" rx="6" fill="#0f1b38" stroke="#FDBA21" stroke-width="2"/><rect x="68" y="104" width="14" height="22" rx="6" fill="#0f1b38" stroke="#FDBA21" stroke-width="2"/>
+      <rect x="33" y="121" width="24" height="9" rx="4.5" fill="url(#rbG)"/><rect x="63" y="121" width="24" height="9" rx="4.5" fill="url(#rbG)"/></g>
+    <rect x="34" y="70" width="52" height="40" rx="14" fill="url(#rbH)" stroke="#FDBA21" stroke-width="2.5"/>
+    <circle cx="60" cy="90" r="8" fill="url(#rbG)"/><path d="M56 90h8M60 86v8" stroke="#0B1426" stroke-width="2.4" stroke-linecap="round"/>
+    <rect x="12" y="76" width="16" height="12" rx="6" fill="#16264A" stroke="#FDBA21" stroke-width="2"/><rect x="92" y="76" width="16" height="12" rx="6" fill="#16264A" stroke="#FDBA21" stroke-width="2"/>
+    <g class="rb-head">
+      <line x1="60" y1="8" x2="60" y2="22" stroke="#FDBA21" stroke-width="3" stroke-linecap="round"/>
+      <circle class="rb-ball" cx="60" cy="7" r="6" fill="url(#rbG)"/>
+      <rect x="6" y="38" width="9" height="20" rx="4.5" fill="url(#rbG)"/><rect x="105" y="38" width="9" height="20" rx="4.5" fill="url(#rbG)"/>
+      <rect x="12" y="20" width="96" height="58" rx="24" fill="url(#rbH)" stroke="#FDBA21" stroke-width="3"/>
+      <rect x="22" y="30" width="76" height="38" rx="17" fill="#0A1226"/>
+      <g class="rb-eyes"><ellipse cx="45" cy="46" rx="7" ry="9" fill="#FFD65C"/><ellipse cx="75" cy="46" rx="7" ry="9" fill="#FFD65C"/>
+        <circle cx="47" cy="43" r="2.6" fill="#fff"/><circle cx="77" cy="43" r="2.6" fill="#fff"/></g>
+      <path class="rb-smile" d="M50 58q10 8 20 0" fill="none" stroke="#FFD65C" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="30" cy="58" r="4" fill="#ff8a8a" opacity=".55"/><circle cx="90" cy="58" r="4" fill="#ff8a8a" opacity=".55"/>
+    </g>
+  </svg>
+</button>
 <div id="calcModal" role="dialog" aria-modal="true" aria-label="حاسبة معدل التوجيهي" hidden>
   <div class="cm-box">
     <div class="cm-bar"><span>حاسبة معدل التوجيهي</span><button type="button" class="cm-x" id="calcClose" aria-label="إغلاق">✕</button></div>
@@ -442,6 +467,5 @@
 <script src="assets/js/live.js?v=20261114c"></script>
 <script src="assets/js/form-popup.js?v=20261114c"></script>
 <script src="assets/js/site-cms.js?v=20261209a" defer></script>
-<script src="assets/js/assistant.js?v=1" defer></script>
 </body>
 </html>
