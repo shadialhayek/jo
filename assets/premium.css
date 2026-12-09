@@ -192,3 +192,54 @@ header,.site-header,.nav{box-shadow:0 10px 30px -18px rgba(0,0,0,.9)}
 .ranking-table td:nth-child(3){text-align:center;font-weight:700;color:#c3ccdf;letter-spacing:.2px}
 .ranking-table td:nth-child(3):not(:empty)::after{content:" امتحان";font-weight:500;font-size:.78rem;color:#8e9bb6}
 .ranking-table td:nth-child(2){text-align:center;font-weight:900;color:var(--gold-2);letter-spacing:.3px}
+
+/* ===== تبسيط: أهدأ وأقل زحمة للطالب ===== */
+.page-hero::before{display:none!important}                     /* رموز الرياضيات */
+.page-hero{padding:34px 0 30px!important}
+.page-hero .back-link{margin-bottom:0}
+.page-hero .icon-badge{width:56px!important;height:56px!important;margin:4px 0 12px!important;box-shadow:0 8px 18px -8px rgba(253,186,33,.5)!important}
+.page-hero .icon-badge svg{width:24px;height:24px}
+.page-hero .tag,.section-head .tag{background:none!important;border:0!important;box-shadow:none!important;padding:0!important;margin-bottom:6px;font-size:.9rem;letter-spacing:.3px}
+.page-hero h1{font-size:clamp(1.6rem,3.6vw,2.2rem)!important;margin-bottom:0}
+.page-hero h1::after,.section-head h2::after{display:none!important}   /* الخط الذهبي تحت العنوان */
+.section-head h2{font-weight:800}
+/* بطاقات هادية */
+.t-item::before{display:none}                                    /* علامة الاقتباس */
+.t-item::after,.item-card::after{display:none}                   /* الشريط الذهبي فوق البطاقة */
+.item-card,.group-card,.t-item,.upload-card{box-shadow:0 10px 24px -16px rgba(0,0,0,.7)}
+.item-card:hover,.group-card:hover,.t-item:hover{transform:none;box-shadow:0 14px 28px -16px rgba(0,0,0,.8)}
+.stars{text-shadow:none;letter-spacing:2px}
+/* لوحة الشرف أنظف */
+.ranking-table tbody tr:nth-child(even){background:none}
+.ranking-table tr.medal-n{background:none}
+.ranking-table tr.medal-1,.ranking-table tr.medal-2,.ranking-table tr.medal-3{background:rgba(253,186,33,.06)}
+.ranking-table .medal{filter:none;margin-inline-end:8px}
+.ranking-table td:nth-child(3):not(:empty)::after{content:none}
+.ranking-table td:nth-child(3){font-weight:600;color:#9aa6bf}
+.ranking-table td{padding:12px 20px}
+.ranking-table thead th{padding:14px 20px}
+/* هيرو/أقسام أخف */
+.contact::after,.gen-picker::before,.gen-picker::after{display:none!important}
+header,.site-header,.nav{box-shadow:none}
+body{background:radial-gradient(900px 420px at 85% -100px, rgba(253,186,33,.05), transparent 70%), var(--paper)}
+@media (max-width:700px){.page-hero{padding:26px 0 24px!important}}
+
+/* صورة قسم التواصل بالرئيسية (من الأدمن) بدل الرسمة */
+.ci-art img.ci-img:not([src]){display:none}
+.ci-art:has(img.ci-img[src]) svg{display:none}
+.ci-art img.ci-img[src]{display:block;width:100%;max-width:340px;max-height:340px;height:auto;object-fit:contain;margin:0 auto;border-radius:24px;filter:drop-shadow(0 18px 30px rgba(0,0,0,.5))}
+
+/* زر حاسبة المعدل: بينطّ بالزاوية عشان يلفت النظر */
+@keyframes calcHop{
+  0%,100%{transform:translateY(0) scale(1,1)}
+  8%{transform:translateY(0) scale(1.06,.92)}
+  22%{transform:translateY(-22px) scale(.97,1.05)}
+  36%{transform:translateY(0) scale(1.07,.9)}
+  46%{transform:translateY(-9px) scale(1,1)}
+  55%{transform:translateY(0) scale(1.03,.96)}
+  62%{transform:translateY(0) scale(1,1)}
+}
+@keyframes calcGlow{0%,100%{box-shadow:0 10px 22px -10px rgba(253,186,33,.6)}50%{box-shadow:0 14px 34px -6px rgba(253,186,33,.95)}}
+#calcFab{animation:calcHop 2.6s ease-in-out infinite,calcGlow 2.6s ease-in-out infinite;transform-origin:50% 100%}
+#calcFab:hover,#calcFab:focus-visible{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){#calcFab{animation:none}}
