@@ -229,17 +229,50 @@ body{background:radial-gradient(900px 420px at 85% -100px, rgba(253,186,33,.05),
 .ci-art:has(img.ci-img[src]) svg{display:none}
 .ci-art img.ci-img[src]{display:block;width:100%;max-width:340px;max-height:340px;height:auto;object-fit:contain;margin:0 auto;border-radius:24px;filter:drop-shadow(0 18px 30px rgba(0,0,0,.5))}
 
-/* زر حاسبة المعدل: بينطّ بالزاوية عشان يلفت النظر */
-@keyframes calcHop{
-  0%,100%{transform:translateY(0) scale(1,1)}
-  8%{transform:translateY(0) scale(1.06,.92)}
-  22%{transform:translateY(-22px) scale(.97,1.05)}
-  36%{transform:translateY(0) scale(1.07,.9)}
-  46%{transform:translateY(-9px) scale(1,1)}
-  55%{transform:translateY(0) scale(1.03,.96)}
-  62%{transform:translateY(0) scale(1,1)}
+/* ===== روبوت الحاسبة: بينطّ فوق الزر وبينطحه بالراس يمين ويسار ===== */
+#calcBot{position:fixed;left:max(40px,calc(env(safe-area-inset-left,0px) + 40px));bottom:calc(max(16px,env(safe-area-inset-bottom,0px)) + 40px);z-index:899;
+  background:none;border:0;padding:0;margin:0;cursor:pointer;line-height:0;transform-origin:50% 100%;animation:botCycle 5.6s ease-in-out infinite;filter:drop-shadow(0 10px 14px rgba(0,0,0,.45))}
+#calcBot .rb-head{transform-origin:60px 78px;animation:botHead 5.6s ease-in-out infinite}
+#calcBot .rb-eyes{transform-box:fill-box;transform-origin:50% 50%;animation:botBlink 5.6s infinite}
+#calcBot .rb-ball{animation:botBall 1.4s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 50%}
+#calcFab{animation:calcBump 5.6s ease-in-out infinite,calcGlow 2.8s ease-in-out infinite;transform-origin:50% 100%}
+/* الروبوت: نطّة صغيرة، تحضير، نطحة يمين، نطحة يسار، رجوع */
+@keyframes botCycle{
+  0%,100%{transform:translate(0,0) rotate(0)}
+  6%{transform:translate(0,-26px) rotate(0)}
+  12%{transform:translate(0,0) scale(1.05,.94)}
+  15%{transform:translate(0,0) scale(1,1)}
+  22%{transform:translate(-10px,-4px) rotate(-9deg)}
+  28%{transform:translate(18px,9px) rotate(10deg)}
+  32%{transform:translate(16px,8px) rotate(9deg)}
+  40%{transform:translate(-8px,-4px) rotate(-9deg)}
+  46%{transform:translate(-20px,9px) rotate(-10deg)}
+  50%{transform:translate(-18px,8px) rotate(-9deg)}
+  58%{transform:translate(0,0) rotate(0)}
+  66%{transform:translate(0,-18px)}
+  72%{transform:translate(0,0) scale(1.04,.95)}
+  76%{transform:translate(0,0) scale(1,1)}
+}
+@keyframes botHead{
+  0%,15%,58%,100%{transform:rotate(0)}
+  22%{transform:rotate(-16deg)}
+  28%{transform:rotate(22deg)}
+  32%{transform:rotate(18deg)}
+  40%{transform:rotate(-16deg)}
+  46%{transform:rotate(-22deg)}
+  50%{transform:rotate(-18deg)}
+}
+@keyframes botBlink{0%,28%,46%,100%{transform:scaleY(1)}29%,31%,47%,49%{transform:scaleY(.15)}60%{transform:scaleY(1)}62%{transform:scaleY(.15)}64%{transform:scaleY(1)}}
+@keyframes botBall{0%,100%{transform:translateY(0)}50%{transform:translateY(-2px)}}
+/* الزر بيتهزّ لما الروبوت ينطحه */
+@keyframes calcBump{
+  0%,26%,36%,44%,100%{transform:translate(0,0) rotate(0)}
+  29%{transform:translate(7px,2px) rotate(2.5deg) scale(.97,.94)}
+  32%{transform:translate(3px,0) rotate(1deg)}
+  47%{transform:translate(-7px,2px) rotate(-2.5deg) scale(.97,.94)}
+  50%{transform:translate(-3px,0) rotate(-1deg)}
 }
 @keyframes calcGlow{0%,100%{box-shadow:0 10px 22px -10px rgba(253,186,33,.6)}50%{box-shadow:0 14px 34px -6px rgba(253,186,33,.95)}}
-#calcFab{animation:calcHop 2.6s ease-in-out infinite,calcGlow 2.6s ease-in-out infinite;transform-origin:50% 100%}
-#calcFab:hover,#calcFab:focus-visible{animation-play-state:paused}
-@media (prefers-reduced-motion:reduce){#calcFab{animation:none}}
+#calcBot:hover,#calcBot:focus-visible,#calcFab:hover,#calcFab:focus-visible{animation-play-state:paused}
+@media (max-width:480px){#calcBot{left:30px;bottom:calc(max(16px,env(safe-area-inset-bottom,0px)) + 36px)}#calcBot svg{width:72px;height:82px}}
+@media (prefers-reduced-motion:reduce){#calcBot,#calcBot .rb-head,#calcBot .rb-eyes,#calcBot .rb-ball,#calcFab{animation:none!important}}
