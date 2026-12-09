@@ -50,9 +50,19 @@
     }
   })();
   const TK = 'student_acct_token';
-  const tokenGet = () => { try { return localStorage.getItem(TK); } catch { return null; } };
-  const tokenSet = (t) => { try { localStorage.setItem(TK, t); } catch {} };
-  const tokenClear = () => { try { localStorage.removeItem(TK); } catch {} };
+  // تخزين مزدوج: localStorage + كوكي طويل العمر. بعض المتصفحات (سفاري/متصفحات الفيسبوك والانستا/وضع "امسح عند الإغلاق")
+  // بتمسح واحد منهم لما ينسكر المتصفح، فبنقرأ من الثاني ونرجّع الأول.
+  const ckGet = (k) => { try { const m = document.cookie.match(new RegExp('(?:^|; )' + k + '=([^;]*)')); return m ? decodeURIComponent(m[1]) : null; } catch { return null; } };
+  const ckSet = (k, v) => { try { document.cookie = k + '=' + encodeURIComponent(v) + '; Max-Age=' + 400 * 86400 + '; Path=/; SameSite=Lax' + (location.protocol === 'https:' ? '; Secure' : ''); } catch {} };
+  const ckDel = (k) => { try { document.cookie = k + '=; Max-Age=0; Path=/; SameSite=Lax'; } catch {} };
+  const dual = {
+    get(k) { let v = null; try { v = localStorage.getItem(k); } catch {} if (!v) { v = ckGet(k); if (v) { try { localStorage.setItem(k, v); } catch {} } } else if (!ckGet(k)) ckSet(k, v); return v; },
+    set(k, v) { try { localStorage.setItem(k, v); } catch {} ckSet(k, v); },
+    del(k) { try { localStorage.removeItem(k); } catch {} ckDel(k); },
+  };
+  const tokenGet = () => dual.get(TK);
+  const tokenSet = (t) => dual.set(TK, t);
+  const tokenClear = () => dual.del(TK);
 
   const GRADES = {
     1: 'الصف الأول', 2: 'الصف الثاني', 3: 'الصف الثالث', 4: 'الصف الرابع', 5: 'الصف الخامس', 6: 'الصف السادس',
@@ -84,12 +94,12 @@
   // معرّف ثابت للجهاز (بيحدّد حد الأجهزة المسموحة للحساب)
   const DEV_KEY = 'sa_device_id';
   let DEVICE_ID = '';
-  try { DEVICE_ID = localStorage.getItem(DEV_KEY) || ''; } catch {}
+  DEVICE_ID = dual.get(DEV_KEY) || '';
   if (!/^[A-Za-z0-9]{16,64}$/.test(DEVICE_ID)) {
     const a = new Uint8Array(20);
     (window.crypto || window.msCrypto).getRandomValues(a);
     DEVICE_ID = Array.from(a, (b) => (b % 36).toString(36)).join('');
-    try { localStorage.setItem(DEV_KEY, DEVICE_ID); } catch {}
+    dual.set(DEV_KEY, DEVICE_ID);
   }
   const CITIES = ['عمّان', 'إربد', 'الزرقاء', 'البلقاء', 'مأدبا', 'الكرك', 'الطفيلة', 'معان', 'العقبة', 'جرش', 'عجلون', 'المفرق', 'خارج الأردن'];
   const cityOptions = (cur) => `<option value="">اختر محافظتك</option>` + CITIES.map((c) => `<option${c === cur ? ' selected' : ''}>${c}</option>`).join('');
