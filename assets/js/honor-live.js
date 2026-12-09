@@ -8,14 +8,22 @@
 
   function fmt(n){ n = Math.round(Number(n) * 10) / 10; return String(n).replace(/\.0$/, ''); }
 
-  function render(list){
+  function render(list, medals){
+    var md = medals || { count: 3, icons: ['🥇','🥈','🥉'], rest: '🏅' };
     var frag = document.createDocumentFragment();
-    list.forEach(function(s){
+    list.forEach(function(s, i){
       var tr = document.createElement('tr');
       tr.setAttribute('data-name', s.name);
-      var a = document.createElement('td'); a.textContent = s.name;
+      var a = document.createElement('td');
+      if (i < md.count) {
+        var ic = document.createElement('span'); ic.className = 'medal'; ic.textContent = i < 3 ? md.icons[i] : md.rest;
+        tr.className = i < 3 ? 'medal-' + (i + 1) : 'medal-n';
+        a.appendChild(ic);
+      }
+      a.appendChild(document.createTextNode(s.name));
       var b = document.createElement('td'); b.textContent = fmt(s.avg) + '/100';
-      tr.appendChild(a); tr.appendChild(b); frag.appendChild(tr);
+      var c = document.createElement('td'); c.textContent = (s.exams != null ? s.exams : '');
+      tr.appendChild(a); tr.appendChild(b); tr.appendChild(c); frag.appendChild(tr);
     });
     body.innerHTML = '';
     body.appendChild(frag);
@@ -30,7 +38,7 @@
     .then(function(d){
       clearTimeout(timer);
       if (d && d.ok && d.min) { var nb = document.querySelector('.honor-note b'); if (nb) nb.textContent = d.min + '% فأكثر'; }
-      if (d && d.ok && Array.isArray(d.students)) render(d.students);   // الأدمن هو المرجع: لو فاضية بتظهر فاضية (ما بنرجع للقائمة القديمة المكتوبة بالصفحة)
+      if (d && d.ok && Array.isArray(d.students)) render(d.students, d.medals);   // الأدمن هو المرجع: لو فاضية بتظهر فاضية (ما بنرجع للقائمة القديمة المكتوبة بالصفحة)
     })
     .catch(function(){ clearTimeout(timer); });
 })();

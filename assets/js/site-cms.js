@@ -840,7 +840,7 @@
           if (!o) contentOrig.set(n, { src: n.getAttribute('src'), srcset: n.getAttribute('srcset') });
           n.setAttribute('src', src); n.removeAttribute('srcset');
         } else if (o){
-          n.setAttribute('src', o.src); if (o.srcset) n.setAttribute('srcset', o.srcset);
+          if (o.src == null) n.removeAttribute('src'); else n.setAttribute('src', o.src); if (o.srcset) n.setAttribute('srcset', o.srcset);
           contentOrig.delete(n);
         }
       } else {

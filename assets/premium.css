@@ -72,13 +72,13 @@ body{background:
 .ranking-table tbody tr:nth-child(even){background:rgba(255,255,255,.018)}
 .ranking-table tbody tr:hover{background:rgba(253,186,33,.09)}
 .ranking-table td:last-child{color:var(--gold-2);font-weight:900;letter-spacing:.3px}
-.ranking-table tbody tr:nth-child(-n+3) td:first-child{font-weight:800;color:#fff}
-.ranking-table tbody tr:nth-child(1){background:linear-gradient(90deg,rgba(253,186,33,.16),transparent)}
-.ranking-table tbody tr:nth-child(2){background:linear-gradient(90deg,rgba(210,220,240,.12),transparent)}
-.ranking-table tbody tr:nth-child(3){background:linear-gradient(90deg,rgba(205,140,90,.14),transparent)}
-.ranking-table tbody tr:nth-child(-n+3) td:first-child::before{content:"🥇";margin-inline-end:10px}
-.ranking-table tbody tr:nth-child(2) td:first-child::before{content:"🥈"}
-.ranking-table tbody tr:nth-child(3) td:first-child::before{content:"🥉"}
+/* ميداليات لوحة الشرف (بيتحكم فيها الأدمن: العدد والأيقونات) */
+.ranking-table .medal{display:inline-block;margin-inline-end:10px;font-size:1.15rem;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+.ranking-table tr[class^="medal-"] td:first-child{font-weight:800;color:#fff}
+.ranking-table tr.medal-1{background:linear-gradient(90deg,rgba(253,186,33,.18),transparent)}
+.ranking-table tr.medal-2{background:linear-gradient(90deg,rgba(210,220,240,.13),transparent)}
+.ranking-table tr.medal-3{background:linear-gradient(90deg,rgba(205,140,90,.15),transparent)}
+.ranking-table tr.medal-n{background:linear-gradient(90deg,rgba(253,186,33,.07),transparent)}
 .ranking-count{color:#aab5cc}
 
 /* ---- المعرض ---- */
@@ -150,3 +150,45 @@ header,.site-header,.nav{box-shadow:0 10px 30px -18px rgba(0,0,0,.9)}
   .gen-year{width:76px!important;height:76px!important;margin:0!important;font-size:1.2rem!important;flex:none}
 }
 @media (max-width:420px){ .gen-card{overflow:hidden;gap:12px!important;padding:14px 14px!important} .gen-year{width:64px!important;height:64px!important;font-size:1rem!important;box-shadow:0 0 0 4px rgba(253,186,33,.14),0 0 0 6px rgba(253,186,33,.4),0 8px 16px -6px rgba(253,186,33,.5)!important} .gen-card b{font-size:1.02rem!important} .gen-card small{font-size:.8rem!important} .gen-cta{white-space:nowrap;margin-inline-start:auto;font-size:.85rem} }
+
+/* ===== تنظيف ألوان هيرو الصفحات (بدون هالة رمادية) ===== */
+.page-hero{background:radial-gradient(560px 260px at 50% -40px, rgba(255,214,92,.13), transparent 72%),linear-gradient(180deg,#132149 0%,#0D1730 100%)!important}
+.page-hero .icon-badge{box-shadow:0 0 0 6px rgba(253,186,33,.10),0 0 0 7px rgba(253,186,33,.35),0 16px 30px -10px rgba(253,186,33,.5),inset 0 2px 0 rgba(255,255,255,.55)!important}
+.page-hero .tag{background:#0B1426!important;border:1px solid rgba(253,186,33,.5)!important;color:#FFD65C!important;box-shadow:0 8px 18px -10px rgba(0,0,0,.8)}
+.section-head .tag{background:#0B1426!important;border:1px solid rgba(253,186,33,.45)!important;color:#FFD65C!important}
+.back-link{background:#0B1426!important;border:1px solid rgba(253,186,33,.3)!important}
+
+/* ===== اختيار الجيل: نفس شكل كروت الجروبات (كروت منفصلة بدون إطار كبير) ===== */
+.gen-picker{background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:10px 0 20px!important;overflow:visible!important}
+.gen-picker::before,.gen-picker::after{display:none!important}
+.gen-title{font-size:1.8rem;margin-bottom:34px}
+.gen-grid{max-width:980px!important;gap:clamp(22px,3.6vw,38px)!important}
+.gen-card{background:linear-gradient(180deg,#141b2e 0%,#0e1424 100%)!important;backdrop-filter:none!important;
+  border:1px solid rgba(253,186,33,.28)!important;border-radius:22px!important;min-height:0!important;aspect-ratio:auto!important;
+  padding:30px 22px 26px!important;gap:6px!important;box-shadow:0 20px 40px -22px rgba(0,0,0,.9)!important}
+.gen-card::after{display:none!important}
+.gen-card:hover,.gen-card:focus-visible{transform:translateY(-6px)!important;border-color:var(--gold)!important;box-shadow:0 26px 48px -20px rgba(253,186,33,.32)!important}
+.gen-year{width:96px!important;height:96px!important;margin-bottom:14px!important}
+.gen-card b{font-size:1.35rem!important;font-weight:900!important;color:#fff!important}
+.gen-card small{font-size:.92rem!important;color:#aab5cc!important;margin-bottom:8px}
+.gen-cta{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin-top:16px!important;padding:11px 34px;border-radius:12px;
+  background:linear-gradient(135deg,#FFD65C,#FDBA21 60%,#e29a0c);color:#0B1426!important;font-weight:900;font-size:1rem!important;text-shadow:none!important;
+  box-shadow:0 12px 22px -10px rgba(253,186,33,.7),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .18s,filter .18s}
+.gen-card:hover .gen-cta{filter:brightness(1.07);transform:translateY(-2px)}
+@media (max-width:420px){
+  .gen-card{padding:16px 18px!important;flex-direction:row!important;gap:14px!important}
+  .gen-cta{margin:0 0 0 0!important;padding:8px 18px;font-size:.88rem!important;margin-inline-start:auto!important}
+  .gen-year{width:64px!important;height:64px!important;margin:0!important}
+}
+
+/* ===== صورة عنوان الصفحة (بدل الدائرة الذهبية) — بتتغيّر من الأدمن ===== */
+.page-hero .icon-badge img.hero-img:not([src]){display:none}
+.page-hero .icon-badge:has(img.hero-img[src]){width:auto!important;height:auto!important;background:none!important;box-shadow:none!important;border-radius:0!important;margin:6px 0 16px!important}
+.page-hero .icon-badge:has(img.hero-img[src]) svg{display:none}
+.page-hero .icon-badge img.hero-img[src]{display:block;width:auto;max-width:min(260px,70vw);height:auto;max-height:150px;object-fit:contain;border-radius:22px;filter:drop-shadow(0 16px 26px rgba(0,0,0,.55))}
+
+/* عمود عدد الامتحانات بلوحة الشرف (بيفرّق بين المتساويين بالمعدل) */
+.ranking-table thead th:nth-child(2),.ranking-table thead th:nth-child(3){text-align:center;width:130px}
+.ranking-table td:nth-child(3){text-align:center;font-weight:700;color:#c3ccdf;letter-spacing:.2px}
+.ranking-table td:nth-child(3):not(:empty)::after{content:" امتحان";font-weight:500;font-size:.78rem;color:#8e9bb6}
+.ranking-table td:nth-child(2){text-align:center;font-weight:900;color:var(--gold-2);letter-spacing:.3px}
