@@ -1,5 +1,5 @@
 // ===== لوحة الشرف الحية =====
-// بتجيب من السيرفر (لوحة الأدمن) الطلاب اللي معدلهم العام (متوسط كل امتحاناتهم) 75% فأكثر،
+// بتجيب من السيرفر (لوحة الأدمن) الطلاب اللي معدلهم العام (متوسط كل امتحاناتهم) الحد الأدنى اللي بيحدده الأدمن (الافتراضي 75%)،
 // وبتستبدل القائمة تلقائياً. إذا فشل الاتصال بتضل القائمة القديمة ظاهرة.
 (function(){
   var API = (window.StudentAccountConfig && window.StudentAccountConfig.api) || 'https://162-35-38-7.sslip.io';
@@ -29,7 +29,8 @@
     .then(function(r){ return r.json(); })
     .then(function(d){
       clearTimeout(timer);
-      if (d && d.ok && Array.isArray(d.students) && d.students.length) render(d.students);
+      if (d && d.ok && d.min) { var nb = document.querySelector('.honor-note b'); if (nb) nb.textContent = d.min + '% فأكثر'; }
+      if (d && d.ok && Array.isArray(d.students)) render(d.students);   // الأدمن هو المرجع: لو فاضية بتظهر فاضية (ما بنرجع للقائمة القديمة المكتوبة بالصفحة)
     })
     .catch(function(){ clearTimeout(timer); });
 })();

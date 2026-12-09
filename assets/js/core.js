@@ -447,6 +447,27 @@
 
   // نسخة موازية للوحة الإدارة (حساب الطالب): امتحانات وتنزيلات. ما بتأثر على الشيت أبدًا، وأي خطأ بيتجاهل.
   // السيرفر (لوحة الأدمن) هو المرجع الوحيد: امتحانات، ملفات، بطاقة، رسائل التواصل. (تسجيل الدخول بيسجّله السيرفر لحاله)
+  var CQ_KEY = 'ao_pending_contact';
+  function cqLoad(){ try { var q = JSON.parse(localStorage.getItem(CQ_KEY) || '[]'); return Array.isArray(q) ? q : []; } catch(e){ return []; } }
+  function cqSave(q){ try { if (q.length) localStorage.setItem(CQ_KEY, JSON.stringify(q.slice(-5))); else localStorage.removeItem(CQ_KEY); } catch(e){} }
+  function sendContactSafe(A, path, body){
+    return A.call('POST', path, body).catch(function(e){
+      if (e && (e.network || e.status >= 500)){ var q = cqLoad(); q.push({ path: path, body: body, t: Date.now() }); cqSave(q); }
+    });
+  }
+  function flushContactQueue(){
+    var A = window.StudentAccount; var q = cqLoad();
+    if (!A || typeof A.call !== 'function' || !q.length) return;
+    var fresh = q.filter(function(x){ return x && x.path && x.body && Date.now() - x.t < 7 * 864e5; });
+    cqSave([]);
+    fresh.forEach(function(x){
+      A.call('POST', x.path, x.body).catch(function(e){
+        if (e && (e.network || e.status >= 500 || e.status === 401)){ var cur = cqLoad(); cur.push(x); cqSave(cur); }
+      });
+    });
+  }
+  setTimeout(flushContactQueue, 6000);
+
   function mirrorToAccount(data){
     try{
       const A = window.StudentAccount;
@@ -467,8 +488,9 @@
       } else if (src === 'بطاقة الأستاذ'){
         A.call('POST', '/api/me/card', { answer: st }).catch(function(){});
       } else if (src === 'نموذج التواصل'){
-        if (A.getUser && A.getUser()) A.call('POST', '/api/me/message', { text: msg }).catch(function(){});
-        else A.call('POST', '/api/contact', { name: data['الاسم'], phone: data['الجوال'], track: data['الجيل/الفرع'], text: msg }).catch(function(){});
+        // الشيت متوقف، فالسيرفر هو المكان الوحيد لرسائل «احجز مقعدك». لو الاتصال فشل بنحفظها بالجهاز ونعيد الإرسال تلقائياً لاحقاً
+        if (A.getUser && A.getUser()) sendContactSafe(A, '/api/me/message', { text: msg });
+        else sendContactSafe(A, '/api/contact', { name: data['الاسم'], phone: data['الجوال'], track: data['الجيل/الفرع'], text: msg });
       }
     } catch(e){}
   }
