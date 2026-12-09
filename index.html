@@ -51,7 +51,7 @@
 <link rel="preconnect" href="https://script.googleusercontent.com">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/style.css?v=20261207c">
-<link rel="stylesheet" href="assets/premium.css?v=20261209p">
+<link rel="stylesheet" href="assets/premium.css?v=20261209q">
 <script>(function(){var m={"groups": "groups.html", "testimonials": "testimonials.html", "gallery": "gallery.html", "honor-board": "honor-board.html", "schedule": "schedule.html", "question-bank": "question-bank.html", "contact-fast": "contact-fast.html", "exams": "exams.html", "live": "live.html", "lessons": "lessons.html", "eschool": "eschool.html"};function go(){var k=(location.hash||'').slice(1).split('/')[0];if(k&&m[k])location.replace(m[k]+location.search+location.hash);}go();addEventListener('hashchange',go);})();</script>
 </head>
 <body data-page="home">
@@ -268,6 +268,20 @@
   </div>
 </section>
 
+<!-- ===================== CALCULATOR BOX ===================== -->
+<section class="calc-box" id="calc">
+  <div class="wrap">
+    <div class="cb-card reveal">
+      <div class="cb-ico" aria-hidden="true"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M8.5 7h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg></div>
+      <div class="cb-txt">
+        <h2 data-cms-key="index.calc.title">حاسبة معدل التوجيهي</h2>
+        <p data-cms-key="index.calc.desc">احسب معدلك بثواني وبدقة، وشوف وين واصل وكم بدك بباقي المواد.</p>
+      </div>
+      <button type="button" class="cb-btn" id="calcOpen" data-cms-key="index.calc.btn" onclick="document.getElementById('calcFab').click()">افتح الحاسبة</button>
+    </div>
+  </div>
+</section>
+
 <!-- ===================== CONTACT ===================== -->
 <section class="contact" id="contact">
   <div class="wrap grid reveal">
@@ -442,6 +456,6 @@
 <script src="assets/js/live.js?v=20261114c"></script>
 <script src="assets/js/form-popup.js?v=20261114c"></script>
 <script src="assets/js/site-cms.js?v=20261209a" defer></script>
-<script src="assets/js/assistant.js?v=4" defer></script>
+<script src="assets/js/assistant.js?v=5" defer></script>
 </body>
 </html>

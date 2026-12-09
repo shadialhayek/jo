@@ -50,6 +50,8 @@
     }
   })();
   const TK = 'student_acct_token';
+  // نطلب من المتصفح تخزين دائم عشان ما يمسح الدخول لما ينسكر أو لما يضيق التخزين
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch {}
   // تخزين مزدوج: localStorage + كوكي طويل العمر. بعض المتصفحات (سفاري/متصفحات الفيسبوك والانستا/وضع "امسح عند الإغلاق")
   // بتمسح واحد منهم لما ينسكر المتصفح، فبنقرأ من الثاني ونرجّع الأول.
   const ckGet = (k) => { try { const m = document.cookie.match(new RegExp('(?:^|; )' + k + '=([^;]*)')); return m ? decodeURIComponent(m[1]) : null; } catch { return null; } };

@@ -13,29 +13,29 @@
 
   var css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = (document.currentScript && document.currentScript.src ? document.currentScript.src.replace(/js\/assistant\.js.*$/, '') : 'assets/') + 'assistant.css?v=3';
+  css.href = (document.currentScript && document.currentScript.src ? document.currentScript.src.replace(/js\/assistant\.js.*$/, '') : 'assets/') + 'assistant.css?v=4';
   document.head.appendChild(css);
 
   var ROBOT = '<svg viewBox="0 0 120 140" aria-hidden="true" overflow="visible"><defs>' +
-    '<linearGradient id="msH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d4a8f"/><stop offset="1" stop-color="#16264A"/></linearGradient>' +
+    '<linearGradient id="msH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9c2149"/><stop offset="1" stop-color="#52102a"/></linearGradient>' +
     '<linearGradient id="msG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD65C"/><stop offset="1" stop-color="#e29a0c"/></linearGradient></defs>' +
     '<ellipse cx="60" cy="135" rx="30" ry="4.5" fill="rgba(0,0,0,.35)"/>' +
-    '<g class="ms-leg-l"><rect x="38" y="108" width="14" height="20" rx="6" fill="#0f1b38" stroke="#FDBA21" stroke-width="2"/><rect x="33" y="123" width="24" height="9" rx="4.5" fill="url(#msG)"/></g>' +
-    '<g class="ms-leg-r"><rect x="68" y="108" width="14" height="20" rx="6" fill="#0f1b38" stroke="#FDBA21" stroke-width="2"/><rect x="63" y="123" width="24" height="9" rx="4.5" fill="url(#msG)"/></g>' +
+    '<g class="ms-leg-l"><rect x="38" y="108" width="14" height="20" rx="6" fill="#3a0a1a" stroke="#FDBA21" stroke-width="2"/><rect x="33" y="123" width="24" height="9" rx="4.5" fill="url(#msG)"/></g>' +
+    '<g class="ms-leg-r"><rect x="68" y="108" width="14" height="20" rx="6" fill="#3a0a1a" stroke="#FDBA21" stroke-width="2"/><rect x="63" y="123" width="24" height="9" rx="4.5" fill="url(#msG)"/></g>' +
     '<rect x="34" y="76" width="52" height="38" rx="14" fill="url(#msH)" stroke="#FDBA21" stroke-width="2.5"/>' +
-    '<circle cx="60" cy="92" r="7" fill="url(#msG)"/><path d="M56.5 92h7M60 88.500v7" stroke="#0B1426" stroke-width="2.2" stroke-linecap="round"/>' +
-    '<rect x="34" y="102" width="52" height="7" fill="#0B1426" stroke="#FDBA21" stroke-width="1.5"/><rect x="54" y="100.500" width="12" height="10" rx="2.500" fill="url(#msG)"/>' +
-    '<g class="ms-arm-l"><rect x="12" y="82" width="16" height="12" rx="6" fill="#16264A" stroke="#FDBA21" stroke-width="2"/></g>' +
-    '<g class="ms-arm-r"><rect x="92" y="82" width="16" height="12" rx="6" fill="#16264A" stroke="#FDBA21" stroke-width="2"/></g>' +
+    '<circle cx="60" cy="92" r="7" fill="url(#msG)"/><path d="M56.5 92h7M60 88.500v7" stroke="#3a0a1a" stroke-width="2.2" stroke-linecap="round"/>' +
+    '<rect x="34" y="102" width="52" height="7" fill="#3a0a1a" stroke="#FDBA21" stroke-width="1.5"/><rect x="54" y="100.500" width="12" height="10" rx="2.500" fill="url(#msG)"/>' +
+    '<g class="ms-arm-l"><rect x="12" y="82" width="16" height="12" rx="6" fill="#52102a" stroke="#FDBA21" stroke-width="2"/></g>' +
+    '<g class="ms-arm-r"><rect x="92" y="82" width="16" height="12" rx="6" fill="#52102a" stroke="#FDBA21" stroke-width="2"/></g>' +
     '<rect x="6" y="46" width="9" height="20" rx="4.5" fill="url(#msG)"/><rect x="105" y="46" width="9" height="20" rx="4.5" fill="url(#msG)"/>' +
     '<rect x="12" y="28" width="96" height="58" rx="24" fill="url(#msH)" stroke="#FDBA21" stroke-width="3"/>' +
-    '<rect x="22" y="38" width="76" height="38" rx="17" fill="#0A1226"/>' +
+    '<rect x="22" y="38" width="76" height="38" rx="17" fill="#240510"/>' +
     '<g class="ms-eyes"><ellipse cx="45" cy="54" rx="7" ry="9" fill="#FFD65C"/><ellipse cx="75" cy="54" rx="7" ry="9" fill="#FFD65C"/><circle cx="47" cy="51" r="2.6" fill="#fff"/><circle cx="77" cy="51" r="2.6" fill="#fff"/></g>' +
     '<path d="M50 66q10 8 20 0" fill="none" stroke="#FFD65C" stroke-width="3" stroke-linecap="round"/>' +
     '<circle cx="30" cy="66" r="4" fill="#ff8a8a" opacity=".55"/><circle cx="90" cy="66" r="4" fill="#ff8a8a" opacity=".55"/>' +
     /* قبعة التخرّج */
-    '<path d="M60 4 100 20 60 34 20 20z" fill="#0B1426" stroke="#FDBA21" stroke-width="2.5" stroke-linejoin="round"/>' +
-    '<path d="M38 28v10q22 10 44 0V28" fill="#16264A" stroke="#FDBA21" stroke-width="2" stroke-linejoin="round"/>' +
+    '<path d="M60 4 100 20 60 34 20 20z" fill="#3a0a1a" stroke="#FDBA21" stroke-width="2.5" stroke-linejoin="round"/>' +
+    '<path d="M38 28v10q22 10 44 0V28" fill="#52102a" stroke="#FDBA21" stroke-width="2" stroke-linejoin="round"/>' +
     '<path d="M96 22v14" stroke="#FDBA21" stroke-width="2.5" stroke-linecap="round"/><circle cx="96" cy="39" r="3.5" fill="url(#msG)"/></svg>';
 
   var root = document.createElement('div');
