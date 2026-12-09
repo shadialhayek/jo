@@ -1,21 +1,19 @@
 /* المعلم الصغير: بوت الدردشة (يمين أسفل الشاشة) */
 #msBot{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:905;font-family:'Tajawal','Cairo',system-ui,sans-serif;direction:rtl}
 #msBot *{box-sizing:border-box}
-#msFab{display:block;background:none;border:0;padding:0;cursor:pointer;line-height:0;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45));animation:msBob 3.4s ease-in-out infinite;transform-origin:50% 100%;-webkit-tap-highlight-color:transparent}
-#msFab svg{width:74px;height:84px}
+#msFab{position:relative;display:block;background:none;border:0;padding:0;cursor:pointer;line-height:0;filter:drop-shadow(0 8px 14px rgba(0,0,0,.45));animation:msBob 3.4s ease-in-out infinite;transform-origin:50% 100%;-webkit-tap-highlight-color:transparent}
+#msFab svg{width:74px;height:84px;overflow:visible;transform-origin:50% 92%;animation:msKBody 6.4s ease-in-out infinite}
 #msFab:focus-visible{outline:3px solid #7aa2ff;outline-offset:4px;border-radius:16px}
 #msFab:hover{animation-play-state:paused;transform:scale(1.06)}
-#msBot .ms-arm-r{transform-box:fill-box;transform-origin:20% 80%;animation:msWave 3.4s ease-in-out infinite}
 #msBot .ms-eyes{transform-box:fill-box;transform-origin:50% 50%;animation:msBlink 4.2s infinite}
 @keyframes msBob{0%,100%{transform:translateY(0)}45%{transform:translateY(-6px)}60%{transform:translateY(0) scale(1.02,.97)}}
-@keyframes msWave{0%,60%,100%{transform:rotate(0)}68%{transform:rotate(-28deg)}76%{transform:rotate(10deg)}84%{transform:rotate(-28deg)}92%{transform:rotate(0)}}
 @keyframes msBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}
 #msTip{position:absolute;right:68px;bottom:44px;background:#fff;color:#0B1426;font-weight:800;font-size:.9rem;line-height:1.35;padding:9px 13px;border-radius:14px 14px 4px 14px;box-shadow:0 10px 26px rgba(0,0,0,.35);white-space:nowrap;opacity:0;transform:translateY(6px) scale(.96);pointer-events:none;transition:opacity .35s,transform .35s}
 #msTip.show{opacity:1;transform:none;pointer-events:auto;cursor:pointer}
 #msTip b{color:#b9770e}
 #msPanel{position:absolute;right:0;bottom:0;width:min(380px,calc(100vw - 24px));height:min(580px,calc(100vh - 28px));background:#0B1426;color:#eef2fb;border:1px solid rgba(253,186,33,.35);border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,.6);display:none;flex-direction:column;overflow:hidden;transform-origin:100% 100%}
 #msBot.open #msPanel{display:flex;animation:msPop .28s cubic-bezier(.2,.9,.3,1.2)}
-#msBot.open #msFab,#msBot.open #msTip{display:none}
+#msBot.open #msFab,#msBot.open #msTip,#msBot.open #msLabel{display:none}
 @keyframes msPop{from{opacity:0;transform:scale(.85) translateY(14px)}to{opacity:1;transform:none}}
 .ms-head{display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(135deg,#16264A,#0B1426);border-bottom:1px solid rgba(253,186,33,.25)}
 .ms-ava{width:42px;height:46px;flex:none}
@@ -51,4 +49,58 @@
   #msBot.open #msPanel{width:100vw;height:min(86vh,640px);border-radius:22px 22px 0 0;right:0}
   #msTip{right:58px;bottom:36px;font-size:.82rem}
 }
-@media (prefers-reduced-motion:reduce){#msFab,#msBot .ms-arm-r,#msBot .ms-eyes,#msBot.open #msPanel,.ms-typing i{animation:none!important}}
+@media (prefers-reduced-motion:reduce){#msFab,#msFab svg,#msFab .ms-arm-l,#msFab .ms-arm-r,#msFab .ms-leg-l,#msFab::after,#msBot .ms-eyes,#msBot.open #msPanel,.ms-typing i{animation:none!important}}
+
+/* كلمة "اسأل المعلم الصغير" ثابتة فوق راس الروبوت */
+#msLabel{position:absolute;right:0;bottom:calc(100% + 2px);white-space:nowrap;border:0;cursor:pointer;font:inherit;font-weight:900;font-size:.84rem;line-height:1;color:#1a1200;background:linear-gradient(135deg,#FFD65C,#FDBA21);padding:8px 13px;border-radius:999px;box-shadow:0 8px 20px rgba(0,0,0,.4);animation:msLabelBob 2.2s ease-in-out infinite;-webkit-tap-highlight-color:transparent}
+#msLabel::after{content:"";position:absolute;right:30px;bottom:-6px;width:12px;height:12px;background:#FDBA21;transform:rotate(45deg);border-radius:2px}
+@keyframes msLabelBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@media (max-width:520px){#msLabel{font-size:.78rem;padding:7px 11px}#msLabel::after{right:24px}}
+@media (prefers-reduced-motion:reduce){#msLabel{animation:none!important}}
+
+/* ===== حركات كاراتيه: لكمات، ركلة عالية، ضربة بالكف، ودوران ===== */
+#msFab .ms-arm-l,#msFab .ms-arm-r,#msFab .ms-leg-l{transform-box:fill-box}
+#msFab .ms-arm-r{transform-origin:0% 50%;animation:msKArmR 6.4s ease-in-out infinite}
+#msFab .ms-arm-l{transform-origin:100% 50%;animation:msKArmL 6.4s ease-in-out infinite}
+#msFab .ms-leg-l{transform-origin:50% 5%;animation:msKLeg 6.4s ease-in-out infinite}
+#msFab::after{content:"هيّا!";position:absolute;left:-26px;top:10px;background:#fff;color:#b31217;font-weight:900;font-size:.8rem;line-height:1;padding:5px 8px;border-radius:10px 10px 10px 2px;box-shadow:0 4px 10px rgba(0,0,0,.35);opacity:0;transform:scale(.6);animation:msKiai 6.4s ease-in-out infinite;pointer-events:none}
+@keyframes msKBody{
+  0%,6%{transform:none}
+  9%{transform:scale(1.04,.93)}
+  13%,16%{transform:rotate(3deg)}
+  19%,24%{transform:rotate(-3deg)}
+  30%,38%{transform:none}
+  41%{transform:rotate(6deg) translateX(3px)}
+  47%,50%{transform:rotate(10deg) translateX(5px) translateY(-4px)}
+  56%{transform:none}
+  60%{transform:scale(1.03,.95)}
+  66%{transform:rotate(-4deg)}
+  72%{transform:none}
+  76%{transform:perspective(260px) rotateY(0) translateY(-6px)}
+  83%{transform:perspective(260px) rotateY(180deg) translateY(-18px)}
+  91%{transform:perspective(260px) rotateY(360deg) translateY(0)}
+  93%{transform:scale(1.06,.92)}
+  96%,100%{transform:none}
+}
+@keyframes msKArmR{
+  0%,8%{transform:none}
+  12%{transform:scaleX(2.3) rotate(-6deg)}
+  15%{transform:scaleX(2.3) rotate(-6deg)}
+  19%,100%{transform:none}
+}
+@keyframes msKArmL{
+  0%,19%{transform:none}
+  23%{transform:scaleX(2.3) rotate(6deg)}
+  26%{transform:scaleX(2.3) rotate(6deg)}
+  30%,58%{transform:none}
+  62%{transform:rotate(72deg) scaleX(1.2)}
+  66%{transform:rotate(-10deg) scaleX(1.6)}
+  71%,100%{transform:none}
+}
+@keyframes msKLeg{
+  0%,38%{transform:none}
+  44%,50%{transform:rotate(82deg)}
+  56%,100%{transform:none}
+}
+@keyframes msKiai{0%,42%{opacity:0;transform:scale(.6)}45%,52%{opacity:1;transform:scale(1.08)}56%,100%{opacity:0;transform:scale(.8)}}
+#msFab:hover svg,#msFab:hover .ms-arm-l,#msFab:hover .ms-arm-r,#msFab:hover .ms-leg-l,#msFab:hover::after{animation-play-state:paused}

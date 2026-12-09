@@ -13,18 +13,19 @@
 
   var css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = (document.currentScript && document.currentScript.src ? document.currentScript.src.replace(/js\/assistant\.js.*$/, '') : 'assets/') + 'assistant.css?v=1';
+  css.href = (document.currentScript && document.currentScript.src ? document.currentScript.src.replace(/js\/assistant\.js.*$/, '') : 'assets/') + 'assistant.css?v=3';
   document.head.appendChild(css);
 
-  var ROBOT = '<svg viewBox="0 0 120 140" aria-hidden="true"><defs>' +
+  var ROBOT = '<svg viewBox="0 0 120 140" aria-hidden="true" overflow="visible"><defs>' +
     '<linearGradient id="msH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d4a8f"/><stop offset="1" stop-color="#16264A"/></linearGradient>' +
     '<linearGradient id="msG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD65C"/><stop offset="1" stop-color="#e29a0c"/></linearGradient></defs>' +
     '<ellipse cx="60" cy="135" rx="30" ry="4.5" fill="rgba(0,0,0,.35)"/>' +
-    '<rect x="38" y="108" width="14" height="20" rx="6" fill="#0f1b38" stroke="#FDBA21" stroke-width="2"/><rect x="68" y="108" width="14" height="20" rx="6" fill="#0f1b38" stroke="#FDBA21" stroke-width="2"/>' +
-    '<rect x="33" y="123" width="24" height="9" rx="4.5" fill="url(#msG)"/><rect x="63" y="123" width="24" height="9" rx="4.5" fill="url(#msG)"/>' +
+    '<g class="ms-leg-l"><rect x="38" y="108" width="14" height="20" rx="6" fill="#0f1b38" stroke="#FDBA21" stroke-width="2"/><rect x="33" y="123" width="24" height="9" rx="4.5" fill="url(#msG)"/></g>' +
+    '<g class="ms-leg-r"><rect x="68" y="108" width="14" height="20" rx="6" fill="#0f1b38" stroke="#FDBA21" stroke-width="2"/><rect x="63" y="123" width="24" height="9" rx="4.5" fill="url(#msG)"/></g>' +
     '<rect x="34" y="76" width="52" height="38" rx="14" fill="url(#msH)" stroke="#FDBA21" stroke-width="2.5"/>' +
-    '<circle cx="60" cy="95" r="8" fill="url(#msG)"/><path d="M56 95h8M60 91v8" stroke="#0B1426" stroke-width="2.4" stroke-linecap="round"/>' +
-    '<rect x="12" y="82" width="16" height="12" rx="6" fill="#16264A" stroke="#FDBA21" stroke-width="2"/>' +
+    '<circle cx="60" cy="92" r="7" fill="url(#msG)"/><path d="M56.5 92h7M60 88.500v7" stroke="#0B1426" stroke-width="2.2" stroke-linecap="round"/>' +
+    '<rect x="34" y="102" width="52" height="7" fill="#0B1426" stroke="#FDBA21" stroke-width="1.5"/><rect x="54" y="100.500" width="12" height="10" rx="2.500" fill="url(#msG)"/>' +
+    '<g class="ms-arm-l"><rect x="12" y="82" width="16" height="12" rx="6" fill="#16264A" stroke="#FDBA21" stroke-width="2"/></g>' +
     '<g class="ms-arm-r"><rect x="92" y="82" width="16" height="12" rx="6" fill="#16264A" stroke="#FDBA21" stroke-width="2"/></g>' +
     '<rect x="6" y="46" width="9" height="20" rx="4.5" fill="url(#msG)"/><rect x="105" y="46" width="9" height="20" rx="4.5" fill="url(#msG)"/>' +
     '<rect x="12" y="28" width="96" height="58" rx="24" fill="url(#msH)" stroke="#FDBA21" stroke-width="3"/>' +
@@ -40,6 +41,7 @@
   var root = document.createElement('div');
   root.id = 'msBot';
   root.innerHTML =
+    '<button type="button" id="msLabel" tabindex="-1" aria-hidden="true">اسأل المعلم الصغير 💬</button>' +
     '<div id="msTip" role="button" tabindex="0">أهلاً! أنا <b>المعلم الصغير</b> 👋<br>اسألني عن أي شي بالموقع</div>' +
     '<button id="msFab" type="button" aria-label="افتح دردشة المعلم الصغير" aria-haspopup="dialog">' + ROBOT + '</button>' +
     '<section id="msPanel" role="dialog" aria-label="المعلم الصغير" aria-modal="false">' +
@@ -141,7 +143,7 @@
     if (info && info.on === false) return;
     if (info && info.greeting) greeting = info.greeting;
     document.body.appendChild(root);
-    $('msFab').onclick = open; $('msTip').onclick = open;
+    $('msFab').onclick = open; $('msLabel').onclick = open; $('msTip').onclick = open;
     $('msTip').onkeydown = function (e) { if (e.key === 'Enter') open(); };
     $('msClose').onclick = close;
     $('msClear').onclick = function () { hist = []; save(); render(); };
