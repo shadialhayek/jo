@@ -1058,7 +1058,8 @@
     body.scrollTop = 0; wsPrep();
   }
   function wsClose(){
-    document.getElementById('wsViewer').hidden = true;
+    var wv = document.getElementById('wsViewer'); if (!wv) return;
+    wv.hidden = true;
     document.getElementById('wsBody').innerHTML = '';
     if (wsExam){ wsExam.urls.forEach(function(u){ try { URL.revokeObjectURL(u); } catch(e){} }); wsExam = null; }
     document.body.style.overflow = document.querySelector('.qx:not([hidden])') ? 'hidden' : '';
