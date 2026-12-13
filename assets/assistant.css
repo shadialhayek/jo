@@ -104,3 +104,13 @@
 }
 @keyframes msKiai{0%,42%{opacity:0;transform:scale(.6)}45%,52%{opacity:1;transform:scale(1.08)}56%,100%{opacity:0;transform:scale(.8)}}
 #msFab:hover svg,#msFab:hover .ms-arm-l,#msFab:hover .ms-arm-r,#msFab:hover .ms-leg-l,#msFab:hover::after{animation-play-state:paused}
+
+/* أدوات الصورة والصوت */
+#msBot .ms-tool{flex:0 0 auto;width:40px;height:40px;border-radius:12px;border:1px solid rgba(253,186,33,.45);background:rgba(82,16,42,.6);color:#FFD65C;font-size:18px;line-height:1;cursor:pointer;display:grid;place-items:center}
+#msBot .ms-tool.on{background:#c0263f;color:#fff;animation:msPulse 1s infinite}
+@keyframes msPulse{50%{box-shadow:0 0 0 6px rgba(192,38,63,.3)}}
+#msBot .ms-prev{display:flex;align-items:center;gap:8px;padding:6px 10px}
+#msBot .ms-prev[hidden]{display:none}
+#msBot .ms-prev img{height:54px;border-radius:8px;border:1px solid rgba(253,186,33,.5)}
+#msBot .ms-prev button{border:0;background:rgba(255,255,255,.12);color:#fff;border-radius:50%;width:26px;height:26px;cursor:pointer}
+#msBot .ms-thumb{display:block;max-width:100%;max-height:160px;border-radius:10px;margin-top:6px}

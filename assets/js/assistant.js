@@ -13,7 +13,7 @@
 
   var css = document.createElement('link');
   css.rel = 'stylesheet';
-  css.href = (document.currentScript && document.currentScript.src ? document.currentScript.src.replace(/js\/assistant\.js.*$/, '') : 'assets/') + 'assistant.css?v=4';
+  css.href = (document.currentScript && document.currentScript.src ? document.currentScript.src.replace(/js\/assistant\.js.*$/, '') : 'assets/') + 'assistant.css?v=5';
   document.head.appendChild(css);
 
   var ROBOT = '<svg viewBox="0 0 120 140" aria-hidden="true" overflow="visible"><defs>' +
@@ -50,9 +50,10 @@
         '<button type="button" class="ms-hbtn" id="msClear" title="محادثة جديدة" aria-label="محادثة جديدة">↺</button>' +
         '<button type="button" class="ms-hbtn" id="msClose" title="إغلاق" aria-label="إغلاق">✕</button></header>' +
       '<div class="ms-body" id="msBody" aria-live="polite"></div>' +
-      '<footer class="ms-foot"><form class="ms-form" id="msForm"><textarea class="ms-in" id="msIn" rows="1" maxlength="400" placeholder="اكتب سؤالك هون..." aria-label="سؤالك"></textarea>' +
+      '<footer class="ms-foot"><div class="ms-prev" id="msPrev" hidden><img id="msPrevImg" alt="الصورة المرفقة"><button type="button" id="msPrevX" aria-label="إزالة الصورة">✕</button></div>' +
+      '<form class="ms-form" id="msForm"><button class="ms-tool" id="msPic" type="button" aria-label="أرفق صورة سؤال" title="صوّر سؤال">📷</button><button class="ms-tool" id="msMic" type="button" aria-label="اسأل بالصوت" title="اسأل بالصوت">🎤</button><input type="file" id="msFile" accept="image/*" hidden><textarea class="ms-in" id="msIn" rows="1" maxlength="400" placeholder="اكتب سؤالك أو صوّره أو احكيه..." aria-label="سؤالك"></textarea>' +
         '<button class="ms-send" id="msSend" type="submit" aria-label="إرسال"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button></form>' +
-        '<div class="ms-note">بجاوب من معلومات الموقع بس. للأمور الثانية راسل الأستاذ على واتساب.</div></footer>' +
+        '<div class="ms-note">بجاوب على أسئلتك، وللأمور الخاصة راسل الأستاذ على واتساب.</div></footer>' +
     '</section>';
 
   var hist = [];
@@ -105,22 +106,65 @@
     if (!on && t) t.remove();
   }
 
+
+  var pendingImg = '';
+  function showPrev() { var w = $('msPrev'); if (pendingImg) { $('msPrevImg').src = pendingImg; w.hidden = false; } else { w.hidden = true; $('msPrevImg').removeAttribute('src'); } }
+  // تصغير الصورة قبل الإرسال (أقصى 1280px، JPEG) عشان تطلع خفيفة وسريعة
+  function shrink(file, cb) {
+    var fr = new FileReader();
+    fr.onload = function () {
+      var im = new Image();
+      im.onload = function () {
+        var max = 1280, w = im.width, h = im.height, k = Math.min(1, max / Math.max(w, h));
+        var cv = document.createElement('canvas'); cv.width = Math.round(w * k); cv.height = Math.round(h * k);
+        var cx = cv.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, cv.width, cv.height); cx.drawImage(im, 0, 0, cv.width, cv.height);
+        var q = 0.82, out = cv.toDataURL('image/jpeg', q);
+        while (out.length > 700000 && q > 0.4) { q -= 0.1; out = cv.toDataURL('image/jpeg', q); }
+        cb(out.length <= 780000 ? out : '');
+      };
+      im.onerror = function () { cb(''); };
+      im.src = fr.result;
+    };
+    fr.onerror = function () { cb(''); };
+    fr.readAsDataURL(file);
+  }
+  // الصوت: التعرّف على الكلام من المتصفح (مجاني، بالعربي)
+  var SR = window.SpeechRecognition || window.webkitSpeechRecognition, rec = null, listening = false;
+  function stopMic() { listening = false; var b = $('msMic'); if (b) b.classList.remove('on'); try { rec && rec.stop(); } catch (e) {} }
+  function toggleMic() {
+    if (!SR) { add('assistant', 'متصفحك ما بيدعم الإدخال الصوتي. جرّب Chrome، أو اكتب سؤالك 🙏'); return; }
+    if (listening) { stopMic(); return; }
+    rec = new SR(); rec.lang = 'ar-JO'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+    var base = $('msIn').value ? $('msIn').value + ' ' : '', finalTxt = '';
+    rec.onresult = function (e) {
+      var t = ''; for (var i = 0; i < e.results.length; i++) t += e.results[i][0].transcript;
+      finalTxt = t; $('msIn').value = (base + t).slice(0, 400); grow();
+    };
+    rec.onerror = function (e) { stopMic(); if (e.error === 'not-allowed' || e.error === 'service-not-allowed') add('assistant', 'لازم تسمح للموقع باستخدام المايكروفون من إعدادات المتصفح 🎤'); };
+    rec.onend = function () { var was = listening; stopMic(); if (was && finalTxt.trim()) send($('msIn').value); };
+    try { rec.start(); listening = true; $('msMic').classList.add('on'); } catch (e) { stopMic(); }
+  }
+
   function send(text) {
     text = String(text || '').trim().slice(0, 400);
-    if (!text || busy) return;
+    var img = pendingImg;
+    if ((!text && !img) || busy) return;
+    if (!text) text = 'حل لي هذا السؤال';
     var c = $('msChips'); if (c) c.remove();
-    add('user', text);
+    var um = add('user', (img ? '📷 ' : '') + text);
+    if (img) { var th = document.createElement('img'); th.src = img; th.className = 'ms-thumb'; um.appendChild(th); }
+    pendingImg = ''; showPrev();
     var sendHist = hist.slice(-12);
-    hist.push({ role: 'user', content: text }); save();
+    hist.push({ role: 'user', content: (img ? '[صورة] ' : '') + text }); save();
     $('msIn').value = ''; grow();
     busy = true; $('msSend').disabled = true; typing(true);
     var t0 = Date.now();
     var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 35000);
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, img ? 50000 : 35000);
     fetch(API + '/api/assistant/chat', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Device-Id': DEV },
-      body: JSON.stringify({ message: text, history: sendHist }),
+      body: JSON.stringify({ message: text, history: sendHist, image: img || undefined }),
       signal: ctrl ? ctrl.signal : undefined
     }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, status: r.status, d: d }; }); })
       .then(function (x) { var wait = Math.max(0, 900 - (Date.now() - t0)); return new Promise(function (ok) { setTimeout(function () { ok(x); }, wait); }); })
@@ -139,7 +183,7 @@
     root.classList.add('open'); render(); setTimeout(function () { $('msIn').focus(); }, 60);
     try { sessionStorage.setItem('ms_tip_done', '1'); } catch (e) {}
   }
-  function close() { root.classList.remove('open'); }
+  function close() { stopMic(); root.classList.remove('open'); }
 
   function init(info) {
     if (info && info.on === false) return;
@@ -148,9 +192,18 @@
     $('msFab').onclick = open; $('msLabel').onclick = open; $('msTip').onclick = open;
     $('msTip').onkeydown = function (e) { if (e.key === 'Enter') open(); };
     $('msClose').onclick = close;
-    $('msClear').onclick = function () { hist = []; save(); render(); };
+    $('msClear').onclick = function () { hist = []; pendingImg = ''; showPrev(); stopMic(); save(); render(); };
     $('msForm').onsubmit = function (e) { e.preventDefault(); send($('msIn').value); };
     $('msIn').addEventListener('input', grow);
+    $('msMic').onclick = toggleMic;
+    $('msPic').onclick = function () { $('msFile').click(); };
+    $('msFile').onchange = function () {
+      var f = this.files && this.files[0]; this.value = '';
+      if (!f) return;
+      if (!/^image\//.test(f.type)) { add('assistant', 'هاي مش صورة، اختار صورة السؤال 🙏'); return; }
+      shrink(f, function (d) { if (!d) { add('assistant', 'ما قدرت أجهّز الصورة، جرّب صورة ثانية.'); return; } pendingImg = d; showPrev(); $('msIn').focus(); });
+    };
+    $('msPrevX').onclick = function () { pendingImg = ''; showPrev(); };
     $('msIn').addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send($('msIn').value); } });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && root.classList.contains('open')) close(); });
     var seen = false; try { seen = sessionStorage.getItem('ms_tip_done') === '1'; } catch (e) {}
