@@ -114,6 +114,7 @@
     hist.push({ role: 'user', content: text }); save();
     $('msIn').value = ''; grow();
     busy = true; $('msSend').disabled = true; typing(true);
+    var t0 = Date.now();
     var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 35000);
     fetch(API + '/api/assistant/chat', {
@@ -122,6 +123,7 @@
       body: JSON.stringify({ message: text, history: sendHist }),
       signal: ctrl ? ctrl.signal : undefined
     }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, status: r.status, d: d }; }); })
+      .then(function (x) { var wait = Math.max(0, 2200 - (Date.now() - t0)); return new Promise(function (ok) { setTimeout(function () { ok(x); }, wait); }); })
       .then(function (x) {
         typing(false);
         var ans = x.ok && x.d.answer ? x.d.answer : (x.status === 429 ? 'أسئلتك كثيرة بوقت قصير، جرّب بعد شوي 🙏' : (x.d && x.d.error) || 'صار خطأ، جرّب مرة ثانية.');
