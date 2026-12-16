@@ -776,7 +776,18 @@
     const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
     const day = new Date().toISOString().slice(0, 10);
     if (standalone && localStorage.getItem('pwa_ping') !== day) { localStorage.setItem('pwa_ping', day); setTimeout(function () { pwaPing('open'); }, 3000); }
-    window.addEventListener('appinstalled', function () { pwaPing('install'); });
+    window.addEventListener('appinstalled', function () { try { localStorage.setItem('pwa_seen', '1'); } catch (e) {} pwaPing('install'); });
+    if (standalone) { try { localStorage.setItem('pwa_seen', '1'); } catch (e) {} }
+    // لو الطالب سجّل دخول بعد ما انفتح/اتثبّت التطبيق: اربط الجهاز باسمه ورقمه (مرة لكل حساب)
+    const relink = function () {
+      try {
+        if (!user || !localStorage.getItem('pwa_seen')) return;
+        if (localStorage.getItem('pwa_link') === String(user.id)) return;
+        localStorage.setItem('pwa_link', String(user.id));
+        pwaPing('link');
+      } catch (e) {}
+    };
+    ['student:login', 'student:update', 'student:restore', 'student:ready'].forEach(function (n) { window.addEventListener(n, function () { setTimeout(relink, 800); }); });
   } catch (e) {}
   // أزرار الدعوة بواتساب + تحميل التطبيق: بالهيدر على الشاشات الكبيرة، وبقائمة الموبايل (البرغر) على الصغيرة
   (function () {
