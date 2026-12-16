@@ -763,6 +763,21 @@
       }, 40000);
     } catch (e) {}
   }
+  // عدّاد التثبيت: بنبلّغ السيرفر لما الموقع ينفتح كتطبيق مثبّت (أو لما المتصفح يعلن التثبيت) — مرة باليوم كحد أقصى
+  function pwaPing(ev) {
+    try {
+      if (!API) return;
+      const h = { 'Content-Type': 'application/json' };
+      const t = tokenGet(); if (t) h.Authorization = 'Bearer ' + t;
+      fetch(API + '/api/pwa/ping', { method: 'POST', headers: h, body: JSON.stringify({ pid: DEVICE_ID, ev: ev }), keepalive: true }).catch(function () {});
+    } catch (e) {}
+  }
+  try {
+    const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    const day = new Date().toISOString().slice(0, 10);
+    if (standalone && localStorage.getItem('pwa_ping') !== day) { localStorage.setItem('pwa_ping', day); setTimeout(function () { pwaPing('open'); }, 3000); }
+    window.addEventListener('appinstalled', function () { pwaPing('install'); });
+  } catch (e) {}
   window.addEventListener('student:ready', function (e) { if (e.detail && e.detail.user) inviteNudge(); });
   window.addEventListener('student:login', function () { nudged = false; setTimeout(inviteNudge, 1500); });
   window.addEventListener('student:logout', function () { inviteInfo = null; nudged = false; });
