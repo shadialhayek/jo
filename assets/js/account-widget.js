@@ -778,6 +778,50 @@
     if (standalone && localStorage.getItem('pwa_ping') !== day) { localStorage.setItem('pwa_ping', day); setTimeout(function () { pwaPing('open'); }, 3000); }
     window.addEventListener('appinstalled', function () { pwaPing('install'); });
   } catch (e) {}
+  // أزرار عائمة: دعوة الأصحاب بواتساب + تحميل التطبيق
+  (function () {
+    const standalone = (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone === true;
+    const ua = navigator.userAgent || '';
+    const isIOS = /iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && 'ontouchend' in document);
+    const host = document.createElement('div'); host.id = 'student-fab';
+    const r = host.attachShadow({ mode: 'open' });
+    const wrap = location.origin + (location.pathname.replace(/[^/]*$/, ''));
+    r.innerHTML = '<style>' +
+      ':host{all:initial;display:inline-block;vertical-align:middle}.s{display:flex;flex-direction:row;gap:6px;align-items:center;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;direction:rtl}' +
+      '.s.fl{position:fixed;top:12px;left:150px;z-index:2147482000}' +
+      '.b{display:flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:999px;height:36px;min-width:36px;padding:0 12px;font:700 13px system-ui,Tahoma,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.3);transition:transform .15s;white-space:nowrap}.b:active{transform:scale(.95)}' +
+      '@media(max-width:700px){.b{padding:0;width:34px;height:34px;min-width:34px}.t{display:none}}' +
+      '.wa{background:#25D366;color:#06330f}.ap{background:#FDBA21;color:#240510}' +
+      '.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:2147483200;display:none;align-items:center;justify-content:center;padding:16px}.ov.on{display:flex}' +
+      '.bx{background:#fff;color:#0f172a;border-radius:18px;max-width:360px;width:100%;padding:20px;text-align:center;font:500 15px/1.8 system-ui,Tahoma,sans-serif;direction:rtl}.bx h3{margin:0 0 8px;font-size:18px}.bx ol{text-align:right;margin:8px 0 14px;padding-inline-start:20px}.bx button{border:0;border-radius:12px;background:#52102a;color:#FFD65C;padding:10px 22px;font:700 15px system-ui;cursor:pointer}' +
+      '</style><div class="s" id="s"><button class="b wa" id="wa" title="ادعُ أصحابك عبر واتساب" aria-label="ادعُ أصحابك عبر واتساب">💬<span class="t">ادعُ أصحابك</span></button><button class="b ap" id="ap" hidden title="حمّل التطبيق" aria-label="حمّل التطبيق">📲<span class="t">حمّل التطبيق</span></button></div>' +
+      '<div class="ov" id="ov"><div class="bx"><h3>📲 تحميل التطبيق</h3><div id="how"></div><button id="x">تمام</button></div></div>';
+    const mountFab = () => { if (slotEl) slotEl.insertBefore(host, slotEl.firstChild); else { r.getElementById('s').classList.add('fl'); document.body.appendChild(host); } };
+    document.body ? mountFab() : document.addEventListener('DOMContentLoaded', mountFab);
+    const $ = (id) => r.getElementById(id);
+    // واتساب
+    $('wa').onclick = async function () {
+      let link = wrap, text;
+      try {
+        if (user) { const d = inviteInfo || await call('GET', '/api/me/invite'); inviteInfo = d; if (d && d.link && d.on !== false) link = d.link; }
+      } catch (e) {}
+      text = 'أنا بدرس رياضيات عند الأستاذ شادي الحايك، وموقعه فيه حصص مصوّرة وامتحانات ومعلم ذكي بجاوب أسئلتك 📚 ' + (link === wrap ? 'الموقع: ' : 'سجّل من هالرابط: ') + link;
+      window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
+    };
+    // تحميل التطبيق
+    if (standalone) return;
+    $('ap').hidden = false;
+    window.addEventListener('appinstalled', function () { $('ap').hidden = true; });
+    $('x').onclick = function () { $('ov').classList.remove('on'); };
+    $('ap').onclick = async function () {
+      const ev = window.__pwaEvent;
+      if (ev) { try { ev.prompt(); await ev.userChoice; } catch (e) {} window.__pwaEvent = null; return; }
+      $('how').innerHTML = isIOS
+        ? '<ol><li>اضغط زر المشاركة <b>⬆️</b> بأسفل المتصفح (سفاري)</li><li>اختار <b>إضافة إلى الشاشة الرئيسية</b></li><li>اضغط <b>إضافة</b></li></ol>'
+        : '<ol><li>اضغط قائمة المتصفح <b>⋮</b> (أعلى الشاشة)</li><li>اختار <b>تثبيت التطبيق</b> أو <b>إضافة إلى الشاشة الرئيسية</b></li></ol>';
+      $('ov').classList.add('on');
+    };
+  })();
   window.addEventListener('student:ready', function (e) { if (e.detail && e.detail.user) inviteNudge(); });
   window.addEventListener('student:login', function () { nudged = false; setTimeout(inviteNudge, 1500); });
   window.addEventListener('student:logout', function () { inviteInfo = null; nudged = false; });

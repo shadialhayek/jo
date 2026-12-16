@@ -9,7 +9,7 @@
   }
   var ev = null;
   window.addEventListener('beforeinstallprompt', function (e) {
-    e.preventDefault(); ev = e;
+    e.preventDefault(); ev = e; window.__pwaEvent = e;
     try { if (localStorage.getItem('pwa_dismissed') === '1') return; } catch (x) {}
     var b = document.createElement('div');
     b.setAttribute('dir', 'rtl');
@@ -19,7 +19,7 @@
     ok.textContent = 'تثبيت'; no.textContent = '✕';
     ok.style.cssText = 'border:0;border-radius:10px;background:#FDBA21;color:#240510;padding:8px 14px;font-weight:700;cursor:pointer';
     no.style.cssText = 'border:0;background:transparent;color:#fff;font-size:18px;cursor:pointer';
-    ok.onclick = function () { b.remove(); ev.prompt(); ev = null; };
+    ok.onclick = function () { b.remove(); ev.prompt(); ev = null; window.__pwaEvent = null; };
     no.onclick = function () { b.remove(); try { localStorage.setItem('pwa_dismissed', '1'); } catch (x) {} };
     b.append(ok, no); document.body.appendChild(b);
   });
