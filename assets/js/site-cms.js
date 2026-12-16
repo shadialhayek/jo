@@ -345,7 +345,7 @@
       } else {
         var a = el('a', 'item-card-btn', it.kind === 'lesson' ? 'شاهد الحصة ›' : 'افتح الملف ›');
         a.href = url; a.target = '_blank'; a.rel = 'noopener';
-        if (vm){ a.removeAttribute('target'); a.setAttribute('data-vid', vm[1]); a.setAttribute('data-vtitle', it.title || ''); }
+        if (vm){ a.removeAttribute('target'); a.setAttribute('data-vid', vm[1]); a.setAttribute('data-vtitle', it.title || ''); if (it.chapters) a.setAttribute('data-chapters', it.chapters); }
         else if (it.kind === 'lesson'){ a.setAttribute('data-vtitle', it.title || ''); }
         card.appendChild(body); card.appendChild(a);
       }
@@ -922,10 +922,20 @@
         v.addEventListener('seeking', function(){ lastT = null; });
         v.addEventListener('play', function(){ lastT = v.currentTime; });
         function flush(){ if (acc < 1) return; var sc = acc; acc = 0;
-          try { A.call('POST', '/api/me/video-progress', { id: opts.vid, sec: Math.round(sc), pos: v.currentTime || 0, dur: v.duration || 0 }).catch(function(){ acc += sc; }); } catch(e){ acc += sc; } }
-        var hb = setInterval(flush, 15000); v.addEventListener('pause', flush); v.addEventListener('ended', flush);
-        p._flush = function(){ flush(); clearInterval(hb); };
+          try { A.call('POST', '/api/me/video-progress', { id: opts.vid, sec: Math.round(sc), pos: v.currentTime || 0, dur: v.duration || 0 }, undefined, { keepalive: true }).catch(function(){ acc += sc; }); } catch(e){ acc += sc; } }
+        var hb = setInterval(flush, 10000); setTimeout(flush, 5000);
+        function beacon(){ if (acc < 1) return; var sc = acc;
+          try { var t = localStorage.getItem('student_acct_token') || ''; if (!t) { var m = /(?:^|; )student_acct_token=([^;]+)/.exec(document.cookie); t = m ? decodeURIComponent(m[1]) : ''; }
+            var ok = navigator.sendBeacon && navigator.sendBeacon(API + '/api/me/video-progress', new Blob([JSON.stringify({ id: opts.vid, sec: Math.round(sc), pos: v.currentTime || 0, dur: v.duration || 0, tk: t })], { type: 'text/plain' }));
+            if (ok) acc = 0; else flush(); } catch(e){ flush(); } }
+        function onHide(){ if (document.visibilityState === 'hidden') beacon(); }
+        document.addEventListener('visibilitychange', onHide); window.addEventListener('pagehide', beacon); v.addEventListener('pause', flush); v.addEventListener('ended', flush);
+        p._flush = function(){ flush(); clearInterval(hb); document.removeEventListener('visibilitychange', onHide); window.removeEventListener('pagehide', beacon); };
         p.appendChild(bar); setSpeed(spd);
+        var chs = String(opts.chapters || '').split('\n').map(function(l){ var m = /^\s*(?:(\d{1,2}):)?(\d{1,3}):(\d{2})\s+(.+)$/.exec(l); return m ? { t: (Number(m[1] || 0) * 3600) + Number(m[2]) * 60 + Number(m[3]), n: m[4].slice(0, 80), s: (m[1] ? m[1] + ':' : '') + m[2] + ':' + m[3] } : null; }).filter(Boolean).slice(0, 30);
+        if (chs.length){ var cb = el('div', 'pl-speed'); cb.appendChild(el('span', '', 'الفصول:'));
+          chs.forEach(function(c){ var b = el('button', '', c.s + ' ' + c.n); b.type = 'button'; b.addEventListener('click', function(){ try { v.currentTime = c.t; v.play(); } catch(e){} }); cb.appendChild(b); });
+          p.appendChild(cb); }
         box.textContent = ''; box.appendChild(v); p._wm = watermark(box);
       }).catch(function(e){ fail((e && e.message) || 'تعذّر فتح الحصة'); });
     } else {
@@ -940,7 +950,7 @@
     if (!a) return;
     var vid = a.getAttribute('data-vid'), href = a.getAttribute('href') || '';
     var title = a.getAttribute('data-vtitle') || (a.closest('.item-card') && a.closest('.item-card').querySelector('h3') ? a.closest('.item-card').querySelector('h3').textContent : '');
-    if (vid){ e.preventDefault(); e.stopPropagation(); openPlayer({ vid: vid, title: title }); return; }
+    if (vid){ e.preventDefault(); e.stopPropagation(); openPlayer({ vid: vid, title: title, chapters: a.getAttribute('data-chapters') || '' }); return; }
     if (/^https?:\/\//i.test(href) && videoNode(href)){ e.preventDefault(); e.stopPropagation(); openPlayer({ url: href, title: title }); }
   }, true);
 

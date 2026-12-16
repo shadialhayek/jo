@@ -9,7 +9,9 @@
   var HKEY = 'ms_chat_v1';
 
   var DEV = '';
-  try { DEV = localStorage.getItem('sa_device_id') || ''; } catch (e) {}
+
+  // هوية الطالب (لو مسجّل دخول) عشان البوت يجاوب على «نقاط ضعفي» و«رابط الدعوة»
+  function authHeaders(h) { try { var t = localStorage.getItem('student_acct_token'); if (!t) { var m = /(?:^|; )student_acct_token=([^;]+)/.exec(document.cookie); t = m && decodeURIComponent(m[1]); } if (t && /^[A-Za-z0-9_-]{20,100}$/.test(t)) h.Authorization = 'Bearer ' + t; } catch (e) {} return h; }  try { DEV = localStorage.getItem('sa_device_id') || ''; } catch (e) {}
 
   var css = document.createElement('link');
   css.rel = 'stylesheet';
@@ -163,7 +165,7 @@
     var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, img ? 50000 : 35000);
     fetch(API + '/api/assistant/chat', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'X-Device-Id': DEV },
+      headers: authHeaders({ 'Content-Type': 'application/json', 'X-Device-Id': DEV }),
       body: JSON.stringify({ message: text, history: sendHist, image: img || undefined }),
       signal: ctrl ? ctrl.signal : undefined
     }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { return { ok: r.ok, status: r.status, d: d }; }); })

@@ -185,6 +185,11 @@
     .chip span.nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; color: #0f172a; }
     .av { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; background: #dbeafe; color: #1d4ed8; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; flex: none; }
     .av.big { width: 72px; height: 72px; font-size: 28px; }
+    .iv-bar { height: 16px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 12px 0 6px; }
+    .iv-bar i { display: block; height: 100%; background: linear-gradient(90deg,#FFD65C,#FDBA21); border-radius: 999px; transition: width .5s; }
+    .iv-n { text-align: center; font-weight: 800; font-size: 18px; }
+    .iv-reward { background: #fff7e0; border: 1px solid #fde4a0; border-radius: 12px; padding: 10px; margin: 10px 0; font-size: 14px; text-align: center; }
+    .iv-link { direction: ltr; font-size: 12.5px; background: #f1f5f9; border-radius: 10px; padding: 8px; word-break: break-all; margin: 8px 0; text-align: left; }
     .pf { max-width: 460px; max-height: 88vh; overflow: auto; text-align: right; }
     .pf-top { display: flex; gap: 12px; align-items: center; }
     .pf-kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; text-align: center; }
@@ -289,6 +294,23 @@
         <div class="err"></div>
         <div class="row"><button class="btn primary" type="submit">حفظ</button><button class="btn" type="button" data-act="close">لاحقاً</button></div>
       </form></div>`;
+    if (modal.step === 'invite') {
+      const d = modal.data;
+      if (!d) return `<div class="overlay" data-act="overlay"><div class="card"><h2>🎁 ادعُ أصحابك</h2><p>${modal.error ? esc(modal.error) : 'جاري التحميل…'}</p><div class="row"><button class="btn" data-act="close">إغلاق</button></div></div></div>`;
+      if (!d.on) return `<div class="overlay" data-act="overlay"><div class="card"><h2>🎁 ادعُ أصحابك</h2><p>الميزة مش مفعّلة حالياً.</p><div class="row"><button class="btn" data-act="close">إغلاق</button></div></div></div>`;
+      const pct = Math.min(100, Math.round(d.count / d.target * 100));
+      return `<div class="overlay" data-act="overlay"><div class="card">
+        <h2>🎁 ${esc(d.title || 'ادعُ أصحابك')}</h2>
+        <p>كل صديق بيسجّل من رابطك بيزيّد عدّادك نقطة.</p>
+        <div class="iv-n">${d.count} من ${d.target}</div>
+        <div class="iv-bar"><i style="width:${pct}%"></i></div>
+        ${d.reward ? `<div class="iv-reward">🏆 الجائزة: ${esc(d.reward)}</div>` : ''}
+        ${d.claimed ? '<div class="iv-reward" style="background:#e8f8ee;border-color:#a7e3bd">✅ تم تسليم جائزتك. شكراً لدعمك!</div>' : d.done ? '<div class="iv-reward" style="background:#e8f8ee;border-color:#a7e3bd">🎉 مبروك! وصلت للعدد المطلوب. راسل الأستاذ على واتساب لاستلام جائزتك.</div>' : `<p style="text-align:center">باقي ${d.target - d.count} لتوصل للجائزة</p>`}
+        <div class="iv-link">${esc(d.link)}</div>
+        <div class="row"><button class="btn primary" data-act="shareInvite">مشاركة الرابط</button><button class="btn" data-act="copyInvite">نسخ</button><button class="btn" data-act="close">إغلاق</button></div>
+        <div class="err"></div>
+      </div></div>`;
+    }
     if (modal.step === 'myprofile') return profileHtml();
     if (modal.step === 'newphone')
       return `<div class="overlay" data-act="overlay"><form class="card" data-form="newphone" novalidate>
@@ -355,6 +377,7 @@
         <label class="btn" style="margin:0;font-weight:400;cursor:pointer">${user.photo ? 'تغيير الصورة' : 'إضافة صورة'}<input type="file" accept="image/*"></label>
         ${user.photo ? '<button class="btn" data-act="removePhoto">حذف الصورة</button>' : ''}
         <button class="btn primary" data-act="openProfile">ملفي ونتائجي</button>
+        <button class="btn" data-act="openInvite">🎁 ادعُ أصحابك${inviteInfo && inviteInfo.on ? ` (${inviteInfo.count} من ${inviteInfo.target})` : ''}</button>
         <button class="btn" data-act="edit">تعديل الاسم والجيل</button>
         <button class="btn" data-act="changeMyPhone">تغيير رقم الهاتف</button>
         <button class="btn danger" data-act="logout">تسجيل الخروج</button>
@@ -496,7 +519,7 @@
       try {
         if (!f.city.value) { busy(f, false); return showErr('اختر محافظتك'); }
         if (needArea(f)) { busy(f, false); return showErr('اختر منطقتك'); }
-        const d = await call('POST', '/api/auth/register', { signupToken: modal.signupToken, name: f.name.value, city: f.city.value, area: f.area ? f.area.value : '', hood: f.hood ? f.hood.value : '', ...lv });
+        const d = await call('POST', '/api/auth/register', { signupToken: modal.signupToken, ref: (function(){ try { return localStorage.getItem('jo_ref') || ''; } catch (e) { return ''; } })(), name: f.name.value, city: f.city.value, area: f.area ? f.area.value : '', hood: f.hood ? f.hood.value : '', ...lv });
         keepToken(d);
         setUser(d.user, 'student:login');
       } catch (e) {
@@ -547,6 +570,23 @@
       render();
       try { const d = await call('GET', '/api/me/summary'); if (modal && modal.step === 'myprofile') { modal.data = d; user = d.user || user; render(); } }
       catch (e) { if (modal && modal.step === 'myprofile') { modal.error = e.message; render(); } }
+    },
+    async openInvite() {
+      menuOpen = false;
+      modal = { step: 'invite', data: null };
+      render();
+      try { const d = await call('GET', '/api/me/invite'); if (modal && modal.step === 'invite') { modal.data = d; inviteInfo = d; render(); } }
+      catch (e) { if (modal && modal.step === 'invite') { modal.error = e.message; render(); } }
+    },
+    async shareInvite() {
+      const d = modal && modal.data; if (!d) return;
+      const text = 'أنا بدرس رياضيات عند الأستاذ شادي الحايك، وموقعه فيه حصص مصوّرة وامتحانات ومعلم ذكي بجاوب أسئلتك 📚 سجّل من هالرابط: ' + d.link;
+      try { if (navigator.share) { await navigator.share({ text }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+      window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
+    },
+    async copyInvite() {
+      const d = modal && modal.data; if (!d) return;
+      try { await navigator.clipboard.writeText(d.link); showErr('اننسخ الرابط ✓'); } catch { showErr('انسخ الرابط يدوياً'); }
     },
     changeMyPhone() { menuOpen = false; modal = { step: 'newphone' }; render(); },
     toggleMenu() { menuOpen = !menuOpen; editing = false; render(); },
@@ -692,6 +732,41 @@
   };
 
   // ---------- الفحص الأول (هل في جلسة محفوظة؟) ----------
+  // تحفيز الدعوة: عدّاد التقدّم بالقائمة + تنبيه صغير (مرة كل 3 أيام) لما يكون الطالب مسجّل دخول
+  let inviteInfo = null, nudged = false;
+  async function inviteNudge() {
+    if (!user || nudged) return;
+    nudged = true;
+    try {
+      const d = await call('GET', '/api/me/invite');
+      inviteInfo = d; render();
+      if (!d.on || d.done) return;
+      let last = 0; try { last = Number(localStorage.getItem('iv_nudge')) || 0; } catch (e) {}
+      if (Date.now() - last < 3 * 86400000) return;
+      let tries = 0;
+      setTimeout(function show() {
+        if (!user) return;
+        if (modal || document.getElementById('ivNudge')) { if (++tries < 6) setTimeout(show, 30000); return; }
+        try { localStorage.setItem('iv_nudge', String(Date.now())); } catch (e) {}
+        const b = document.createElement('div'); b.id = 'ivNudge'; b.setAttribute('dir', 'rtl');
+        b.style.cssText = 'position:fixed;inset-inline:12px;bottom:84px;max-width:420px;margin-inline:auto;z-index:99997;background:#fff7e0;color:#3a2a00;border:1px solid #FDBA21;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px rgba(0,0,0,.35);font:600 14px/1.5 Tajawal,system-ui,sans-serif';
+        const t = document.createElement('span'); t.style.flex = '1';
+        t.textContent = '🎁 ' + (d.reward ? 'ادعُ ' + d.target + ' من أصحابك واكسب: ' + d.reward : 'ادعُ أصحابك للموقع');
+        const go = document.createElement('button'), no = document.createElement('button');
+        go.textContent = 'ادعُ الآن'; no.textContent = '✕';
+        go.style.cssText = 'border:0;border-radius:10px;background:#FDBA21;color:#240510;padding:8px 12px;font-weight:800;cursor:pointer';
+        no.style.cssText = 'border:0;background:transparent;font-size:18px;cursor:pointer;color:#3a2a00';
+        go.onclick = function () { b.remove(); acts.openInvite(); };
+        no.onclick = function () { b.remove(); };
+        b.append(t, go, no); document.body.appendChild(b);
+        setTimeout(function () { if (b.parentNode) b.remove(); }, 20000);
+      }, 40000);
+    } catch (e) {}
+  }
+  window.addEventListener('student:ready', function (e) { if (e.detail && e.detail.user) inviteNudge(); });
+  window.addEventListener('student:login', function () { nudged = false; setTimeout(inviteNudge, 1500); });
+  window.addEventListener('student:logout', function () { inviteInfo = null; nudged = false; });
+
   let firstCheck = true;
   async function check() {
     try {
