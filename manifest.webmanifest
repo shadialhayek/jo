@@ -1,0 +1,17 @@
+{
+  "name": "الأستاذ شادي الحايك",
+  "short_name": "شادي الحايك",
+  "description": "رياضيات توجيهي: حصص، امتحانات إلكترونية، وملفات",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#240510",
+  "theme_color": "#52102a",
+  "icons": [
+    { "src": "assets/icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
