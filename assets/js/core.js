@@ -479,10 +479,8 @@
         const la = window.__lastExamAnswers;
         const body = { exam: msg, score: +m[1], max: +m[2], answers: (la && la.sheet === msg) ? la.a : undefined };
         // أول محاولة بتنحسب فقط (السيرفر بيرفض الإعادة). إذا فشل الاتصال بنعيد المحاولة مرة.
-        A.call('POST', '/api/me/exam-attempt', body).catch(function(e){
-          if (e && e.status === 409) return;
-          setTimeout(function(){ A.call('POST', '/api/me/exam-attempt', body).catch(function(){}); }, 4000);
-        });
+        // لو فشل الاتصال أو انتهت الجلسة بنحفظ التسليم بالجهاز وبنعيد الإرسال تلقائياً (409 = مسجّل من قبل، بنتجاهله)
+        sendContactSafe(A, '/api/me/exam-attempt', body).then(function(){}, function(){});
       } else if (src === 'ملف' && (st === 'تحميل' || st === 'عرض')){
         A.call('POST', '/api/me/file', { file: msg, kind: st === 'تحميل' ? 'download' : 'view' }).catch(function(){});
       } else if (src === 'بطاقة الأستاذ'){

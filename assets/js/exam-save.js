@@ -89,11 +89,16 @@
         d.attempts.forEach(function(x){ const k = examNorm(x.name); done[k] = true; map[k] = x; });
         examDoneMap = done; examServerMap = map;
         const names = examSheetNames();
+        // نمسح نسخة الجهاز بس إذا الأستاذ فعلاً أعاد فتح الامتحان لهالطالب (السيرفر بيقولنا). لو التسليم ما وصل للسيرفر لأي سبب،
+        // ما منمسحه ولا منفتح الامتحان من جديد (هيك ما بيقدر الطالب يعيده). سيرفر قديم ما بيرجّع القائمة = السلوك القديم.
+        const resetSet = Array.isArray(d.resets) ? {} : null;
+        if (resetSet) d.resets.forEach(function(n){ resetSet[examNorm(n)] = true; });
         Object.keys(names).forEach(function(id){
           const sv = examGetSaved(id);
           if (!sv) return;
           if (sv.t && Date.now() - sv.t < EXAM_SYNC_GRACE_MS) return;   // لسا انسلّم من دقايق
           if (done[examNorm(names[id])]) return;
+          if (resetSet && !resetSet[examNorm(names[id])]) return;       // مش معاد فتحه: مجرد ما وصل للسيرفر
           const k = examSaveKey(id); safeStorageRemove(k); deleteCookie(k);   // الأستاذ أعاد فتحه
           cleared.push(id);
         });
@@ -131,6 +136,7 @@
             // وإذا لسا مسلّمه بنعرض له نتيجته (مع إمكانية تنزيل PDF) بدل ما نمنعه أو نفتح الامتحان من جديد.
             const sa = examServerAttempt(id);
             if (sa && !examGetSaved(id)) examMirrorServer(id, sa);
+            try { const A0 = window.StudentAccount, nm = examSheetNames()[id]; const cx = (window.CX_ITEMS || {})[id]; if (A0 && A0.call && nm && getSessionUser() && !(cx && !cx.local)) A0.call('POST', '/api/me/exam-open', { exam: nm }).catch(function(){}); } catch(e){}
             const r = orig.apply(self, args);
             setTimeout(examReconcileCards, 0);
             try { if (typeof verifyAccount === 'function') verifyAccount(false); } catch(e){}
