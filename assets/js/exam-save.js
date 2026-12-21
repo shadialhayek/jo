@@ -74,6 +74,7 @@
     safeStorageSet(k, v); setCookie(k, v, 730);
   }
   // بترجّع Promise<[ids الامتحانات اللي الأستاذ أعاد فتحها]> وما بتفشل أبدًا
+  const examRecovered = {};
   function examSyncSaved(force){
     const u = getSessionUser();
     const A = window.StudentAccount;
@@ -98,7 +99,18 @@
           if (!sv) return;
           if (sv.t && Date.now() - sv.t < EXAM_SYNC_GRACE_MS) return;   // لسا انسلّم من دقايق
           if (done[examNorm(names[id])]) return;
-          if (resetSet && !resetSet[examNorm(names[id])]) return;       // مش معاد فتحه: مجرد ما وصل للسيرفر
+          if (resetSet && !resetSet[examNorm(names[id])]) {              // مش معاد فتحه: مجرد ما وصل للسيرفر
+            // استرجاع: الطالب سلّم وانحفظت إجاباته بجهازه بس العلامة ما وصلت. بنرسلها للسيرفر ليصحّحها ويسجّلها (بس للامتحانات اللي عالنظام الآمن)
+            try {
+              const items = window.CX_ITEMS || {}; let sid = null;
+              Object.keys(items).forEach(function(k){ const it = items[k]; if (it && !it.local && examNorm(it.title || '') === examNorm(names[id])) sid = k; });
+              if (sid && sv.a && sv.a.some(function(x){ return !!x; }) && !examRecovered[id]) {
+                examRecovered[id] = 1;
+                A.call('POST', '/api/me/exam-submit', { id: sid, answers: sv.a }).then(function(){ examSyncAt = 0; }).catch(function(){});
+              }
+            } catch (e) {}
+            return;
+          }
           const k = examSaveKey(id); safeStorageRemove(k); deleteCookie(k);   // الأستاذ أعاد فتحه
           cleared.push(id);
         });
