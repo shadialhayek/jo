@@ -630,7 +630,10 @@
       cd.appendChild(boxes); body.appendChild(cd);
       var a = el('a', 'item-card-btn', 'ابدأ الامتحان ›'); a.href = '#'; a.setAttribute('onclick', "exOpen('" + id + "'); return false;");
       card.appendChild(body); card.appendChild(a);
-      list.insertBefore(card, list.firstChild);
+      // الامتحان المنقول من القديم بياخد نفس مكان كرته القديم (عشان الترتيب ما يختلف)، والجديد كلياً بيطلع فوق
+      var at = null;
+      if (it.replaces) $all('#view-exams .gen-panel[data-gen="' + it.gen + '"] .item-card[data-ot]').forEach(function(c){ if (!at && looseKey(c.getAttribute('data-ot')) === it.replaces && c.parentNode === list) at = c; });
+      if (at) list.insertBefore(card, at); else list.insertBefore(card, list.firstChild);
     }
     // نافذة الامتحان
     var d = el('div', 'qx'); d.id = 'ex-' + id; d.setAttribute('data-nosnippet', ''); d.setAttribute('data-cx', '1');
