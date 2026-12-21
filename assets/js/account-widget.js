@@ -718,14 +718,16 @@
   // ---------- شريط تقدّم الدعوة (ظاهر دايماً للطالب المسجّل) ----------
   function ivPill() {
     const old = document.getElementById('ivPill');
+    if (old) old.remove(); return; // الشريط الأصفر متوقف بطلب الأستاذ
     const d = inviteInfo;
     let hidden = false; try { hidden = sessionStorage.getItem('iv_pill_x') === '1'; } catch (e) {}
     if (!user || !d || !d.on || hidden || !document.body) { if (old) old.remove(); return; }
     const top = (d.tiers && d.tiers.length) ? d.tiers[d.tiers.length - 1].n : d.target;
-    const nxt = d.next;
+    const cnt = Number(d.count) || 0;
+    const nxt = d.next || (Array.isArray(d.tiers) && d.tiers.length ? d.tiers.filter(function (t) { return t.n > cnt; })[0] || null : (cnt < (d.target || 5) ? { n: d.target || 5 } : null));
     const goal = nxt ? nxt.n : top;
-    const pct = Math.min(100, Math.round(d.count / (goal || 1) * 100));
-    const label = nxt ? '🎁 ' + d.count + ' من ' + nxt.n + ' — ادعُ صديق' : '🏆 ' + d.count + ' دعوة، أعلى مستوى!';
+    const pct = Math.min(100, Math.round(cnt / (goal || 1) * 100));
+    const label = nxt ? '🎁 ' + cnt + ' من ' + nxt.n + ' — ادعُ صديق' : '🏆 ' + cnt + ' دعوة، أعلى مستوى!';
     const el = old || document.createElement('div');
     el.id = 'ivPill'; el.setAttribute('dir', 'rtl');
     el.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:99990;background:#fff;color:#3a2a00;border:1px solid #FDBA21;border-radius:14px;padding:8px 12px;box-shadow:0 6px 20px rgba(0,0,0,.18);font:700 13px/1.4 Cairo,system-ui,sans-serif;cursor:pointer;min-width:150px;max-width:210px';

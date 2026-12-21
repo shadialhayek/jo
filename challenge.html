@@ -64,6 +64,10 @@ tr.you td{background:#fff4d6;font-weight:800}
 .err{color:var(--bad);font-weight:700;margin-top:8px}
 input.code{font:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:150px;text-transform:uppercase;letter-spacing:3px;text-align:center}
 .tabs{display:flex;gap:8px;margin-bottom:12px}
+.chnote{margin:0 0 12px;font-weight:700;color:var(--mar);font-size:14.5px}
+.prog{display:flex;gap:5px;margin:0 0 12px}.prog i{flex:1;height:7px;border-radius:99px;background:#e8d8dc}.prog i.on{background:var(--mar)}.prog i.cur{background:var(--gold)}
+.qbig{padding:18px}.qbig .qt{font-size:19px;line-height:1.9}.qbig .opt{font-size:17px;padding:14px 14px;margin-top:10px}
+.nav{display:flex;gap:10px;margin-top:14px}.nav .btn{flex:1}
 .hide{display:none!important}
 .katex{direction:ltr;unicode-bidi:isolate}
 </style>
@@ -71,12 +75,12 @@ input.code{font:inherit;border:1px solid var(--line);border-radius:12px;padding:
 <body>
 <div class="top"><div class="row"><a href="index.html">← الرئيسية</a></div><h1 id="chTitle">⚔️ تحدّي الزملاء</h1><div id="accountSlot"></div></div>
 <div class="wrap">
-  <section class="rules" id="rules" aria-label="نظام التحدّي والنقاط"></section>
+  <p class="chnote" id="chNote">كل إجابة صحيحة = 3 نقاط، وبتنحفظ بحسابك ويظهر ترتيبك للجميع.</p>
   <div class="tabs"><button class="chip on" id="tabPlay">⚔️ تحدّي</button><button class="chip" id="tabBoard">🏆 لوحة النقاط</button></div>
   <div id="app"><div class="card">جاري التحميل…</div></div>
 </div>
 <script src="assets/js/account-config.js?v=20261114c"></script>
-<script src="assets/js/account-widget.js?v=20261221b" defer></script>
+<script src="assets/js/account-widget.js?v=20261221d" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" defer></script>
 <script>
@@ -100,29 +104,8 @@ input.code{font:inherit;border:1px solid var(--line);border-radius:12px;padding:
   function fileUrl(u){ return /^\/files\//.test(u || '') ? API + u : (u || ''); }
   function showErr(parent, e){ var d = el('div', 'err', (e && e.message) || 'صار خطأ، جرّب مرة ثانية'); parent.appendChild(d); }
 
-  // ---------- شرح النظام (النصوص من الداشبورد، وإلا الافتراضية) ----------
-  function renderRules(ch){
-    ch = ch || {}; var pg = ch.page || {}, pts = ch.pts || 3, cap = ch.dailyCap != null ? ch.dailyCap : 150;
-    var host = document.getElementById('rules'); host.textContent = '';
-    if (pg.title) document.getElementById('chTitle').textContent = pg.title;
-    var head = el('div', 'rl-head'); var ic = el('span', 'rl-ic', pg.icon || '⚔️');
-    if (pg.img) { ic.textContent = ''; var im = el('img'); im.src = fileUrl(pg.img); im.alt = ''; im.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:inherit'; ic.appendChild(im); }
-    var tx = el('div'); tx.appendChild(el('h2', '', pg.rulesTitle || 'نظام تحدّي الزملاء والنقاط')); tx.appendChild(el('p', '', pg.rulesSub || 'أسئلة مباشرة بين الطلاب، وترتيب عام معلن للجميع'));
-    head.appendChild(ic); head.appendChild(tx); host.appendChild(head);
-    var g = el('div', 'rl-pts');
-    [[String(pts), 'نقاط لكل إجابة صحيحة'], ['0', 'للإجابة الخاطئة أو المتروكة'], ['2–6', 'عدد اللاعبين في الغرفة']].forEach(function(x){ var d = el('div', 'rl-p'); var bb = el('b', '', x[0]); bb.dir = 'ltr'; d.appendChild(bb); d.appendChild(el('span', '', x[1])); g.appendChild(d); });
-    host.appendChild(g);
-    var rules = (pg.rules && pg.rules.length) ? pg.rules : [
-      'إنشاء الغرفة: يختار الطالب الموضوع (أسئلة الأستاذ شادي، رياضيات، أشكال هندسية، تاريخ الأردن، ألغاز، أو منوّع) وعدد اللاعبين وعدد الأسئلة، ثم يرسل رابط الغرفة إلى زملائه.',
-      'البدء: يبدأ صاحب الغرفة التحدّي، فيبدأ جميع اللاعبين في اللحظة نفسها بعدّ تنازلي، ويكون التصحيح والتوقيت من الموقع نفسه.',
-      'ترتيب الغرفة: يُرتَّب اللاعبون بعدد الإجابات الصحيحة، وعند التساوي يتقدّم الأسرع. وينال كل لاعب نقاط إجاباته الصحيحة حتى لو أجاب زميله إجابة صحيحة أيضاً.',
-      'حفظ النقاط: تُحفظ النقاط في حساب الطالب بصورة دائمة، ويُحتسب كل سؤال مرة واحدة فقط.' + (cap ? ' وللأسئلة المولَّدة (رياضيات، هندسة، ألغاز) حدٌّ أقصى ' + cap + ' نقطة يومياً.' : ''),
-      'الترتيب العام: يظهر ترتيب أفضل 50 طالباً في تبويب «لوحة النقاط»، ويراه جميع الطلاب.'];
-    var ol = el('ol', 'rl-list');
-    rules.forEach(function(t){ var li = el('li'); var i = t.indexOf(':'); if (i > 0 && i < 30) { li.appendChild(el('b', '', t.slice(0, i + 1))); li.appendChild(document.createTextNode(t.slice(i + 1))); } else li.textContent = t; ol.appendChild(li); });
-    host.appendChild(ol);
-  }
-  try { renderRules(null); fetch(API + '/api/site/content').then(function(r){ return r.json(); }).then(function(c){ if (c && c.challenge) renderRules(c.challenge); }).catch(function(){}); } catch (e) {}
+  // ---------- عنوان الصفحة وسطر النقاط (من الداشبورد) ----------
+  try { fetch(API + '/api/site/content').then(function(r){ return r.json(); }).then(function(c){ var ch = c && c.challenge; if (!ch) return; if (ch.page && ch.page.title) document.getElementById('chTitle').textContent = ch.page.title; var n = document.getElementById('chNote'); if (n && ch.pts) n.textContent = 'كل إجابة صحيحة = ' + ch.pts + ' نقاط، وبتنحفظ بحسابك ويظهر ترتيبك للجميع.'; }).catch(function(){}); } catch (e) {}
 
   // ---------- تسجيل الدخول ----------
   function needLogin(){
@@ -270,26 +253,32 @@ input.code{font:inherit;border:1px solid var(--line);border-radius:12px;padding:
     clear(); app.appendChild(el('div', 'card', 'جاري تحميل الأسئلة…'));
     call('GET', '/api/me/challenges/' + CODE + '/questions').then(function(d){
       qs = d.questions; ans = qs.map(function(){ return ''; }); clear();
-      var deadline = d.deadline, off = d.now - Date.now();
+      var deadline = d.deadline, off = d.now - Date.now(), cur = 0;
       var tm = el('div', 'timer'); var lab = el('span', '', '⏱ الوقت'); var left = el('span', '', ''); tm.appendChild(lab); tm.appendChild(left); app.appendChild(tm);
+      var prog = el('div', 'prog'); app.appendChild(prog);
+      var box = el('div'); app.appendChild(box);
       var L = ['a', 'b', 'c', 'd', 'e', 'f'], AR = ['أ', 'ب', 'ج', 'د', 'هـ', 'و'];
-      var box = el('div');
-      qs.forEach(function(q, qi){
-        var card = el('div', 'q'); card.appendChild(el('div', 'qt', (qi + 1) + ') ' + (q.text || '')));
+      var doSubmit = function(){ if (submitting) return; submitting = true; clearInterval(tick); box.querySelectorAll('button').forEach(function(b){ b.disabled = true; }); call('POST', '/api/me/challenges/' + CODE + '/submit', { answers: ans }).then(function(s){ qs = null; lastPhase = ''; render(s); }).catch(function(e){ submitting = false; box.querySelectorAll('button').forEach(function(b){ b.disabled = false; }); showErr(box, e); }); };
+      function draw(){
+        prog.textContent = '';
+        qs.forEach(function(_, i){ prog.appendChild(el('i', i === cur ? 'cur' : (ans[i] ? 'on' : ''))); });
+        box.textContent = '';
+        var q = qs[cur], card = el('div', 'card qbig');
+        card.appendChild(el('div', 'muted', 'سؤال ' + (cur + 1) + ' من ' + qs.length));
+        card.appendChild(el('div', 'qt', q.text || ''));
         if (q.img) { var im = el('img'); im.src = fileUrl(q.img); im.alt = ''; card.appendChild(im); }
-        var ob = [];
         q.opts.forEach(function(o, oi){
-          var b = el('button', 'opt', AR[oi] + ') ' + o); b.type = 'button';
-          b.onclick = function(){ ans[qi] = L[oi]; ob.forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on'); };
-          ob.push(b); card.appendChild(b);
+          var b = el('button', 'opt' + (ans[cur] === L[oi] ? ' on' : ''), AR[oi] + ') ' + o); b.type = 'button';
+          b.onclick = function(){ ans[cur] = L[oi]; draw(); };
+          card.appendChild(b);
         });
-        box.appendChild(card);
-      });
-      app.appendChild(box); math(box);
-      var sub = el('button', 'btn', '✅ سلّم الإجابات'); sub.style.width = '100%';
-      var doSubmit = function(){ if (submitting) return; submitting = true; sub.disabled = true; clearInterval(tick); call('POST', '/api/me/challenges/' + CODE + '/submit', { answers: ans }).then(function(s){ qs = null; lastPhase = ''; render(s); }).catch(function(e){ submitting = false; sub.disabled = false; showErr(app, e); }); };
-      sub.onclick = function(){ var un = ans.filter(function(x){ return !x; }).length; if (un && !confirm('باقي ' + un + ' سؤال بدون جواب. تسلّم؟')) return; doSubmit(); };
-      app.appendChild(sub);
+        var nav = el('div', 'nav');
+        if (cur > 0) { var pv = el('button', 'btn ghost', '→ السابق'); pv.type = 'button'; pv.onclick = function(){ cur--; draw(); }; nav.appendChild(pv); }
+        if (cur < qs.length - 1) { var nx = el('button', 'btn', 'التالي ←'); nx.type = 'button'; nx.onclick = function(){ cur++; draw(); }; nav.appendChild(nx); }
+        else { var sb = el('button', 'btn gold', '✅ سلّم الإجابات'); sb.type = 'button'; sb.onclick = function(){ var un = ans.filter(function(x){ return !x; }).length; if (un && !confirm('باقي ' + un + ' سؤال بدون جواب. تسلّم؟')) return; doSubmit(); }; nav.appendChild(sb); }
+        card.appendChild(nav); box.appendChild(card); math(box);
+      }
+      draw();
       left.textContent = fmtMs(deadline - (Date.now() + off));
       tick = setInterval(function(){
         var ms = deadline - (Date.now() + off);
