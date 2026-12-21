@@ -202,6 +202,14 @@
     var pct = r.score / (r.max || n);
     var note = el('p', '', r.late ? 'انتهى وقت الامتحان قبل ما تسلّم، فما انحسبت إجاباتك.' : pct >= 0.8 ? 'ممتاز، أحسنت!' : pct >= 0.5 ? 'جيد، راجع الأسئلة التي أخطأت فيها.' : 'راجع الدرس وإجاباتك أدناه.');
     note.style.cssText = 'text-align:center;font-weight:700'; top.appendChild(note);
+    try {
+      var SA = window.StudentAccount;
+      if (!r.late && r.score > 0 && SA && SA.shareChallenge && SA.getUser && SA.getUser()) {
+        var ch = el('button', 'x2-btn', '🔥 تحدّى صديقك'); ch.type = 'button'; ch.style.cssText = 'display:block;margin:10px auto 4px';
+        ch.onclick = function () { SA.shareChallenge({ title: it.title, score: r.score, max: r.max || n }); };
+        top.appendChild(ch);
+      }
+    } catch (e) {}
     top.appendChild(el('p', '', 'تم تسليم هذا الامتحان — محاولة واحدة فقط.' + (mine ? '' : ' (إجاباتك ما انحفظت على هذا الجهاز، بنعرض لك علامتك والإجابات الصحيحة.)'))).style.cssText = 'text-align:center;font-size:13px;color:#6A768F';
     box.appendChild(top);
     var list = el('div', 'x2-qs'); list.style.marginTop = '18px';

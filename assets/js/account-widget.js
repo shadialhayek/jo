@@ -188,6 +188,9 @@
     .iv-bar { height: 16px; background: #e2e8f0; border-radius: 999px; overflow: hidden; margin: 12px 0 6px; }
     .iv-bar i { display: block; height: 100%; background: linear-gradient(90deg,#FFD65C,#FDBA21); border-radius: 999px; transition: width .5s; }
     .iv-n { text-align: center; font-weight: 800; font-size: 18px; }
+    .iv-t { display:flex; gap:8px; align-items:center; padding:8px 10px; border-radius:10px; background:#f1f5f9; margin-top:6px; font-size:13px; color:#64748b; text-align:right }
+    .iv-t.on { background:#e8f8ee; color:#14532d; font-weight:700 }
+    .iv-t a { margin-inline-start:auto; color:#0f766e; font-weight:800 }
     .iv-reward { background: #fff7e0; border: 1px solid #fde4a0; border-radius: 12px; padding: 10px; margin: 10px 0; font-size: 14px; text-align: center; }
     .iv-link { direction: ltr; font-size: 12.5px; background: #f1f5f9; border-radius: 10px; padding: 8px; word-break: break-all; margin: 8px 0; text-align: left; }
     .pf { max-width: 460px; max-height: 88vh; overflow: auto; text-align: right; }
@@ -304,6 +307,7 @@
         <p>كل صديق بيسجّل من رابطك بيزيّد عدّادك نقطة.</p>
         <div class="iv-n">${d.count} من ${d.target}</div>
         <div class="iv-bar"><i style="width:${pct}%"></i></div>
+        ${(d.tiers || []).map((t) => `<div class="iv-t ${t.reached ? 'on' : ''}"><span>${t.reached ? '✅' : '🔒'}</span><span>${esc(t.title)} — ${t.n} ${t.n === 1 ? 'دعوة' : 'دعوات'}${t.reward ? ' · ' + esc(t.reward) : ''}</span>${t.url ? `<a href="${esc(t.url)}" target="_blank" rel="noopener">افتح 🎁</a>` : ''}</div>`).join('')}
         ${d.reward ? `<div class="iv-reward">🏆 الجائزة: ${esc(d.reward)}</div>` : ''}
         ${d.claimed ? '<div class="iv-reward" style="background:#e8f8ee;border-color:#a7e3bd">✅ تم تسليم جائزتك. شكراً لدعمك!</div>' : d.done ? '<div class="iv-reward" style="background:#e8f8ee;border-color:#a7e3bd">🎉 مبروك! وصلت للعدد المطلوب. راسل الأستاذ على واتساب لاستلام جائزتك.</div>' : `<p style="text-align:center">باقي ${d.target - d.count} لتوصل للجائزة</p>`}
         <div class="iv-link">${esc(d.link)}</div>
@@ -711,8 +715,74 @@
   window.addEventListener('student:restore', startTracking);
   window.addEventListener('student:logout', stopTracking);
 
+  // ---------- شريط تقدّم الدعوة (ظاهر دايماً للطالب المسجّل) ----------
+  function ivPill() {
+    const old = document.getElementById('ivPill');
+    const d = inviteInfo;
+    let hidden = false; try { hidden = sessionStorage.getItem('iv_pill_x') === '1'; } catch (e) {}
+    if (!user || !d || !d.on || hidden || !document.body) { if (old) old.remove(); return; }
+    const top = (d.tiers && d.tiers.length) ? d.tiers[d.tiers.length - 1].n : d.target;
+    const nxt = d.next;
+    const goal = nxt ? nxt.n : top;
+    const pct = Math.min(100, Math.round(d.count / (goal || 1) * 100));
+    const label = nxt ? '🎁 ' + d.count + ' من ' + nxt.n + ' — ادعُ صديق' : '🏆 ' + d.count + ' دعوة، أعلى مستوى!';
+    const el = old || document.createElement('div');
+    el.id = 'ivPill'; el.setAttribute('dir', 'rtl');
+    el.style.cssText = 'position:fixed;left:12px;bottom:12px;z-index:99990;background:#fff;color:#3a2a00;border:1px solid #FDBA21;border-radius:14px;padding:8px 12px;box-shadow:0 6px 20px rgba(0,0,0,.18);font:700 13px/1.4 Cairo,system-ui,sans-serif;cursor:pointer;min-width:150px;max-width:210px';
+    el.innerHTML = '';
+    const row = document.createElement('div'); row.style.cssText = 'display:flex;align-items:center;gap:8px;justify-content:space-between';
+    const t = document.createElement('span'); t.textContent = label;
+    const x = document.createElement('span'); x.textContent = '✕'; x.style.cssText = 'opacity:.5;font-size:12px;padding:0 2px';
+    x.onclick = function (e) { e.stopPropagation(); try { sessionStorage.setItem('iv_pill_x', '1'); } catch (er) {} el.remove(); };
+    row.appendChild(t); row.appendChild(x);
+    const bar = document.createElement('div'); bar.style.cssText = 'height:7px;background:#fde9b0;border-radius:99px;margin-top:6px;overflow:hidden';
+    const fill = document.createElement('i'); fill.style.cssText = 'display:block;height:100%;width:' + pct + '%;background:linear-gradient(90deg,#FFD65C,#FDBA21);border-radius:99px';
+    bar.appendChild(fill); el.appendChild(row); el.appendChild(bar);
+    el.onclick = function () { acts.openInvite(); };
+    if (!old) document.body.appendChild(el);
+  }
+  async function loadInviteInfo() {
+    if (!user) return;
+    try { inviteInfo = await call('GET', '/api/me/invite'); } catch (e) { return; }
+    ivPill(); render();
+  }
+  window.addEventListener('student:login', function () { setTimeout(loadInviteInfo, 800); });
+  window.addEventListener('student:restore', function () { setTimeout(loadInviteInfo, 800); });
+  window.addEventListener('student:ready', function () { setTimeout(loadInviteInfo, 800); });
+  window.addEventListener('student:logout', function () { inviteInfo = null; const p = document.getElementById('ivPill'); if (p) p.remove(); });
+
+  // تحدّي صديق بعد الامتحان: رسالة واتساب جاهزة فيها رابط الدعوة
+  async function shareChallenge(o) {
+    o = o || {};
+    let link = location.origin + '/';
+    try { if (user) { const d = inviteInfo || await call('GET', '/api/me/invite'); inviteInfo = d; if (d && d.link && d.on !== false) link = d.link; } } catch (e) {}
+    const txt = (o.score != null && o.max ? 'جبت ' + o.score + ' من ' + o.max + (o.title ? ' بـ«' + o.title + '»' : ' بالامتحان') + ' عند الأستاذ شادي الحايك 🔥\nشوف إذا بتقدر تتغلّب عليّ! 😉' : 'تعال نتحدّى بعض بامتحانات الأستاذ شادي الحايك 🔥') + '\nسجّل من رابطي وابدأ: ' + link;
+    window.open('https://wa.me/?text=' + encodeURIComponent(txt), '_blank', 'noopener');
+  }
+
+  // الصاحب الجديد: «فلان دعاك» لما يفتح رابط الدعوة
+  window.addEventListener('student:ready', function () {
+    try {
+      if (user || sessionStorage.getItem('iv_ref_seen') === '1') return;
+      const rf = localStorage.getItem('jo_ref'); if (!rf || !API) return;
+      fetch(new URL('/api/public/ref?code=' + encodeURIComponent(rf), API).href).then(function (r) { return r.json(); }).then(function (d) {
+        if (!d || !d.name || user || document.getElementById('ivRef')) return;
+        try { sessionStorage.setItem('iv_ref_seen', '1'); } catch (e) {}
+        const b = document.createElement('div'); b.id = 'ivRef'; b.setAttribute('dir', 'rtl');
+        b.style.cssText = 'position:fixed;top:10px;inset-inline:10px;max-width:460px;margin-inline:auto;z-index:99998;background:#0f766e;color:#fff;border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px rgba(0,0,0,.3);font:700 14px/1.5 Cairo,system-ui,sans-serif';
+        const t = document.createElement('span'); t.style.flex = '1'; t.textContent = '👋 صاحبك ' + d.name + ' دعاك لموقع الأستاذ شادي الحايك. سجّل وابدأ!';
+        const go = document.createElement('button'); go.textContent = 'سجّل الآن';
+        go.style.cssText = 'border:0;border-radius:10px;background:#FDBA21;color:#240510;padding:8px 12px;font-weight:800;cursor:pointer';
+        const no = document.createElement('button'); no.textContent = '✕'; no.style.cssText = 'border:0;background:transparent;color:#fff;font-size:18px;cursor:pointer';
+        go.onclick = function () { b.remove(); openLogin(); }; no.onclick = function () { b.remove(); };
+        b.appendChild(t); b.appendChild(go); b.appendChild(no); document.body.appendChild(b);
+      }).catch(function () {});
+    } catch (e) {}
+  });
+
   window.StudentAccount = {
     getUser: () => user,
+    shareChallenge,
     track,
     call,   // للموقع: طلبات موثّقة للسيرفر (امتحانات، ملفات، تواصل)
     openLogin,

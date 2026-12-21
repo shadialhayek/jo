@@ -98,6 +98,20 @@
     }
     return null;
   }
+  // إحصائيات الإعلانات: مين شاف كل إعلان (بحسابه، أو بجهازه لو ما سجّل دخول) وكم ضغط
+  var adSent = {};
+  function adTrack(a, kind){
+    try {
+      if (!a || !a.id) return;
+      var k = a.id + ':' + kind; if (adSent[k]) return; adSent[k] = 1;
+      if (kind === 'view'){ if (sessionStorage.getItem('adv_' + a.id)) return; sessionStorage.setItem('adv_' + a.id, '1'); }
+      var dev = ''; try { dev = localStorage.getItem('sa_device_id') || ''; } catch(e){}
+      var body = { id: String(a.id), kind: kind, device: dev };
+      var A = window.StudentAccount;
+      if (A && A.getUser && A.getUser() && A.call) A.call('POST', '/api/site/ad-view', body).catch(function(){});
+      else fetch(API + '/api/site/ad-view', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: true }).catch(function(){});
+    } catch(e){}
+  }
   function adContent(a, box, isBar){
     var link = a.clickable ? safeUrl(a.link) : '';
     var media = null;
@@ -133,6 +147,7 @@
         else { var d = holder.querySelector('.cmsad-body'); if (!d){ d = el('div', 'cmsad-body'); holder.appendChild(d); } d.appendChild(btn); }
       }
     }
+    if (link) box.addEventListener('click', function(e){ if (e.target && e.target.closest && e.target.closest('a')) adTrack(a, 'click'); }, true);
     return media;
   }
   function closeAdPopup(){
@@ -156,6 +171,7 @@
     }
     wrap.appendChild(box);
     document.body.appendChild(wrap);
+    adTrack(a, 'view');
   }
   // بنفحص كل ثانية ونص: الموقع مفتوح (بعد الدخول)، سؤال البطاقة مش ظاهر، وما في نافذة إعلان ثانية
   function popupTick(){
@@ -174,6 +190,22 @@
       next = a; break;
     }
     if (next) openAdPopup(next);
+  }
+  // ---------- بطاقة تحدّي الزملاء (الصفحة الرئيسية + الامتحانات): النصوص والصورة والتشغيل من الداشبورد ----------
+  function applyChallenge(c){
+    var ch = c && c.challenge; if (!ch) return;
+    var cards = $all('[data-ch-card]');
+    var show = ch.on !== false && !(ch.banner && ch.banner.on === false);
+    cards.forEach(function(card){ card.style.display = show ? '' : 'none'; });
+    if (!show) return;
+    var b = ch.banner || {};
+    function set(sel, txt){ $all(sel).forEach(function(n){ if (txt) n.textContent = txt; }); }
+    set('[data-ch-badge]', b.badge); set('[data-ch-title]', b.title); set('[data-ch-sub]', b.sub); set('[data-ch-cta]', b.cta);
+    $all('[data-ch-ic]').forEach(function(ic){
+      var src = b.img ? (/^assets\//.test(b.img) ? b.img : safeUrl(b.img)) : '';
+      if (src){ ic.textContent = ''; var im = el('img'); im.src = src; im.alt = ''; im.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:inherit'; ic.appendChild(im); }
+      else if (b.icon) ic.textContent = b.icon;
+    });
   }
   function applyAds(c){
     if (!document.getElementById('cmsAdsCss')){
@@ -205,7 +237,7 @@
       }
       holder.appendChild(bar);
     });
-    if (holder.childNodes.length) document.body.insertBefore(holder, document.body.firstChild);
+    if (holder.childNodes.length){ document.body.insertBefore(holder, document.body.firstChild); $all('.cmsad-bar[data-ad]', holder).forEach(function(b){ var ad = adsData.filter(function(x){ return String(x.id) === b.getAttribute('data-ad'); })[0]; if (ad) adTrack(ad, 'view'); }); }
     // النوافذ المنبثقة
     var cur = document.getElementById('cmsAdPop');
     if (cur){ var stillThere = adsData.some(function(a){ return (a.style === 'popup' || a.type === 'video') && adLive(a, now) && audienceOk(a.audience, u); }); if (!stillThere) closeAdPopup(); }
@@ -975,6 +1007,7 @@
     try { markCards(); } catch(e){ console.warn('cms mark', e); }
     try { applyContent(c.content); } catch(e){ console.warn('cms content', e); }
     try { applyAds(c); } catch(e){ console.warn('cms ads', e); }
+    try { applyChallenge(c); } catch(e){ console.warn('cms challenge', e); }
     try { applyCardPopup(c.cardpopup); } catch(e){ console.warn('cms cardpopup', e); }
     try { applyTiles(c.tiles); } catch(e){ console.warn('cms tiles', e); }
     try { applySocial(c.social); } catch(e){ console.warn('cms social', e); }

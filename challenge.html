@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>⚔️ تحدّي الزملاء — الأستاذ شادي الحايك</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://shadialhayek.com/challenge.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script src="assets/js/pwa.js?v=3" defer></script>
+<style>
+:root{--bg:#f6f0ea;--card:#fff;--ink:#2a0a14;--mar:#6e1030;--mar2:#8d1a40;--gold:#FDBA21;--line:#ead9d9;--ok:#14803c;--bad:#b42318;--mute:#7b6670}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.7 Cairo,system-ui,Tahoma,sans-serif}
+a{color:var(--mar2)}
+.top{background:linear-gradient(135deg,#4d0a20,var(--mar));color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px;justify-content:space-between}
+.top h1{margin:0;font-size:20px;font-weight:900}
+.top a{color:#fff;text-decoration:none;font-weight:700;font-size:14px;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:4px 14px}
+#accountSlot{min-width:10px}
+.wrap{max-width:760px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:14px;box-shadow:0 4px 14px rgba(110,16,48,.06)}
+.card h2{margin:0 0 8px;font-size:18px;font-weight:900}
+.rules{background:#fff;border:1px solid #e3cfd3;border-radius:20px;margin-bottom:16px;overflow:hidden;box-shadow:0 6px 20px rgba(110,16,48,.08)}
+.rl-head{display:flex;gap:14px;align-items:center;padding:16px 18px;color:#fff;background:linear-gradient(135deg,#4d0a20,#6e1030);border-bottom:3px solid var(--gold)}
+.rl-head h2{margin:0;font-size:19px;font-weight:900;color:#fff}.rl-head p{margin:2px 0 0;font-size:13px;color:#f0d9df}
+.rl-ic{font-size:30px;background:rgba(255,255,255,.14);border-radius:14px;width:52px;height:52px;display:flex;align-items:center;justify-content:center;flex:none}
+.rl-pts{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-bottom:1px solid var(--line);background:#fffaf0}
+.rl-p{padding:14px 8px;text-align:center;border-inline-start:1px solid var(--line)}.rl-p:first-child{border-inline-start:0}
+.rl-p b{display:block;font-size:30px;line-height:1.1;color:var(--mar);font-weight:900}.rl-p span{display:block;font-size:12.5px;color:#5b4650;margin-top:4px;font-weight:700}
+.rl-list{margin:0;padding:14px 18px 16px 18px;list-style:none;counter-reset:r}
+.rl-list li{counter-increment:r;position:relative;padding:10px 46px 10px 0;border-bottom:1px dashed var(--line);font-size:15px;line-height:1.8}
+.rl-list li:last-child{border-bottom:0}
+.rl-list li::before{content:counter(r);position:absolute;right:0;top:12px;width:30px;height:30px;border-radius:50%;background:var(--mar);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:14px}
+.rl-list b{color:var(--mar)}
+@media(max-width:420px){.rl-p b{font-size:24px}.rl-p span{font-size:11.5px}}
+.btn{border:0;border-radius:14px;padding:12px 20px;font:inherit;font-weight:900;cursor:pointer;background:var(--mar);color:#fff;font-size:16px}
+.btn.gold{background:var(--gold);color:#3a2a00}
+.btn.ghost{background:#fff;color:var(--mar);border:1px solid var(--line)}
+.btn[disabled]{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:8px 18px;font:inherit;font-weight:800;cursor:pointer}
+.chip.on{background:var(--mar);color:#fff;border-color:var(--mar)}
+.big{font-size:44px;font-weight:900;text-align:center;color:var(--mar)}
+.muted{color:var(--mute);font-size:14px}
+.pl{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;background:#faf5f5;margin-top:8px;font-weight:700}
+.pl.you{background:#fff4d6;border:1px solid #f3d48a}
+.pl .n{flex:1}
+.pl .tag{font-size:12px;background:#eee;border-radius:999px;padding:1px 10px}
+.medal{font-size:26px;width:36px;text-align:center}
+.pts{font-weight:900;color:var(--mar)}
+.q{border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px;background:#fff}
+.q .qt{font-weight:700;margin-bottom:8px;white-space:pre-wrap}
+.q img{max-width:100%;border-radius:10px;margin:6px 0}
+.opt{display:block;width:100%;text-align:right;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;margin-top:6px;font:inherit;cursor:pointer}
+.opt.on{border-color:var(--mar);background:#fbeaf0;font-weight:800}
+.timer{position:sticky;top:0;z-index:5;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px 14px;margin-bottom:12px;display:flex;justify-content:space-between;font-weight:900}
+.timer.low{background:#fde8e8;color:var(--bad)}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right}
+tr.you td{background:#fff4d6;font-weight:800}
+.err{color:var(--bad);font-weight:700;margin-top:8px}
+input.code{font:inherit;border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:150px;text-transform:uppercase;letter-spacing:3px;text-align:center}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+.hide{display:none!important}
+.katex{direction:ltr;unicode-bidi:isolate}
+</style>
+</head>
+<body>
+<div class="top"><div class="row"><a href="index.html">← الرئيسية</a></div><h1 id="chTitle">⚔️ تحدّي الزملاء</h1><div id="accountSlot"></div></div>
+<div class="wrap">
+  <section class="rules" id="rules" aria-label="نظام التحدّي والنقاط"></section>
+  <div class="tabs"><button class="chip on" id="tabPlay">⚔️ تحدّي</button><button class="chip" id="tabBoard">🏆 لوحة النقاط</button></div>
+  <div id="app"><div class="card">جاري التحميل…</div></div>
+</div>
+<script src="assets/js/account-config.js?v=20261114c"></script>
+<script src="assets/js/account-widget.js?v=20261221b" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" defer></script>
+<script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" defer></script>
+<script>
+(function(){
+  var app = document.getElementById('app');
+  var CFG = window.StudentAccountConfig || {};
+  var API = CFG.api || '';
+  var params = new URLSearchParams(location.search);
+  var CODE = (params.get('c') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+  var poll = null, tick = null, skew = 0, ans = [], qs = null, submitting = false, tab = 'play';
+  var GRADE_GEN = { 10: '2011', 11: '2010', 12: '2009' };
+
+  function el(tag, cls, txt){ var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+  function clear(){ app.textContent = ''; }
+  function call(m, p, b){ return window.StudentAccount.call(m, p, b); }
+  function user(){ return window.StudentAccount && window.StudentAccount.getUser && window.StudentAccount.getUser(); }
+  function math(root){ try { if (window.renderMathInElement) window.renderMathInElement(root, { delimiters: [{ left: '$$', right: '$$', display: true }, { left: '$', right: '$', display: false }], throwOnError: false }); } catch (e) {} }
+  function stopAll(){ clearInterval(poll); clearInterval(tick); poll = tick = null; }
+  function fmtMs(ms){ var s = Math.round(ms / 1000); return Math.floor(s / 60) + ':' + ('0' + (s % 60)).slice(-2); }
+  function medal(r){ return r === 1 ? '🥇' : r === 2 ? '🥈' : r === 3 ? '🥉' : '#' + r; }
+  function fileUrl(u){ return /^\/files\//.test(u || '') ? API + u : (u || ''); }
+  function showErr(parent, e){ var d = el('div', 'err', (e && e.message) || 'صار خطأ، جرّب مرة ثانية'); parent.appendChild(d); }
+
+  // ---------- شرح النظام (النصوص من الداشبورد، وإلا الافتراضية) ----------
+  function renderRules(ch){
+    ch = ch || {}; var pg = ch.page || {}, pts = ch.pts || 3, cap = ch.dailyCap != null ? ch.dailyCap : 150;
+    var host = document.getElementById('rules'); host.textContent = '';
+    if (pg.title) document.getElementById('chTitle').textContent = pg.title;
+    var head = el('div', 'rl-head'); var ic = el('span', 'rl-ic', pg.icon || '⚔️');
+    if (pg.img) { ic.textContent = ''; var im = el('img'); im.src = fileUrl(pg.img); im.alt = ''; im.style.cssText = 'width:100%;height:100%;object-fit:cover;border-radius:inherit'; ic.appendChild(im); }
+    var tx = el('div'); tx.appendChild(el('h2', '', pg.rulesTitle || 'نظام تحدّي الزملاء والنقاط')); tx.appendChild(el('p', '', pg.rulesSub || 'أسئلة مباشرة بين الطلاب، وترتيب عام معلن للجميع'));
+    head.appendChild(ic); head.appendChild(tx); host.appendChild(head);
+    var g = el('div', 'rl-pts');
+    [[String(pts), 'نقاط لكل إجابة صحيحة'], ['0', 'للإجابة الخاطئة أو المتروكة'], ['2–6', 'عدد اللاعبين في الغرفة']].forEach(function(x){ var d = el('div', 'rl-p'); var bb = el('b', '', x[0]); bb.dir = 'ltr'; d.appendChild(bb); d.appendChild(el('span', '', x[1])); g.appendChild(d); });
+    host.appendChild(g);
+    var rules = (pg.rules && pg.rules.length) ? pg.rules : [
+      'إنشاء الغرفة: يختار الطالب الموضوع (أسئلة الأستاذ شادي، رياضيات، أشكال هندسية، تاريخ الأردن، ألغاز، أو منوّع) وعدد اللاعبين وعدد الأسئلة، ثم يرسل رابط الغرفة إلى زملائه.',
+      'البدء: يبدأ صاحب الغرفة التحدّي، فيبدأ جميع اللاعبين في اللحظة نفسها بعدّ تنازلي، ويكون التصحيح والتوقيت من الموقع نفسه.',
+      'ترتيب الغرفة: يُرتَّب اللاعبون بعدد الإجابات الصحيحة، وعند التساوي يتقدّم الأسرع. وينال كل لاعب نقاط إجاباته الصحيحة حتى لو أجاب زميله إجابة صحيحة أيضاً.',
+      'حفظ النقاط: تُحفظ النقاط في حساب الطالب بصورة دائمة، ويُحتسب كل سؤال مرة واحدة فقط.' + (cap ? ' وللأسئلة المولَّدة (رياضيات، هندسة، ألغاز) حدٌّ أقصى ' + cap + ' نقطة يومياً.' : ''),
+      'الترتيب العام: يظهر ترتيب أفضل 50 طالباً في تبويب «لوحة النقاط»، ويراه جميع الطلاب.'];
+    var ol = el('ol', 'rl-list');
+    rules.forEach(function(t){ var li = el('li'); var i = t.indexOf(':'); if (i > 0 && i < 30) { li.appendChild(el('b', '', t.slice(0, i + 1))); li.appendChild(document.createTextNode(t.slice(i + 1))); } else li.textContent = t; ol.appendChild(li); });
+    host.appendChild(ol);
+  }
+  try { renderRules(null); fetch(API + '/api/site/content').then(function(r){ return r.json(); }).then(function(c){ if (c && c.challenge) renderRules(c.challenge); }).catch(function(){}); } catch (e) {}
+
+  // ---------- تسجيل الدخول ----------
+  function needLogin(){
+    stopAll(); clear();
+    var c = el('div', 'card'); c.appendChild(el('h2', '', 'سجّل دخولك أول'));
+    c.appendChild(el('p', 'muted', 'التحدّي بحسابك عشان تنحفظ نقاطك وتظهر بالترتيب.'));
+    var b = el('button', 'btn gold', 'تسجيل الدخول'); b.onclick = function(){ window.StudentAccount.openLogin('سجّل دخولك لتبدأ التحدّي'); };
+    c.appendChild(b); app.appendChild(c);
+  }
+
+  // ---------- الصفحة الرئيسية للتحدّي ----------
+  function chips(parent, label, items, cur, onpick){
+    if (label) parent.appendChild(el('div', 'muted', label));
+    var box = el('div', 'chips');
+    items.forEach(function(it){
+      var b = el('button', 'chip' + (it.v === cur ? ' on' : ''), it.t); b.type = 'button';
+      if (it.img) { var im = el('img'); im.src = fileUrl(it.img); im.alt = ''; im.style.cssText = 'width:22px;height:22px;object-fit:cover;border-radius:6px;vertical-align:middle;margin-inline-end:6px'; b.insertBefore(im, b.firstChild); }
+      b.onclick = function(){ [].forEach.call(box.children, function(x){ x.classList.remove('on'); }); b.classList.add('on'); onpick(it.v); };
+      box.appendChild(b);
+    });
+    parent.appendChild(box); return box;
+  }
+  function home(){
+    stopAll(); clear();
+    call('GET', '/api/me/challenge-config').then(function(cfg){
+      var u = user() || {}, gen = GRADE_GEN[u.grade] || '', n = 10, maxp = 4, level = 0;
+      var gens = cfg.gens || [], topics = cfg.topics || [];
+      if (!gens.some(function(g){ return g.gen === gen; })) gen = gens.length ? gens[0].gen : '';
+      var topic = topics.length ? topics[0].id : 'math';
+      var c = el('div', 'card');
+      var head = el('div', 'row'); head.style.justifyContent = 'space-between';
+      head.appendChild(el('h2', '', 'ابدأ غرفة جديدة')); head.appendChild(el('div', 'pts', '⭐ نقاطك: ' + cfg.total)); c.appendChild(head);
+      var tl = el('div'); c.appendChild(tl);
+      var tinfo = el('div', 'muted'); var opt = el('div');
+      function draw(){
+        opt.textContent = '';
+        var t = topics.filter(function(x){ return x.id === topic; })[0] || {};
+        tinfo.textContent = (t.desc || '') + (t.pool ? ' (' + t.pool + ' سؤال متاح)' : '');
+        if (topic === 'exams' || topic === 'mix') chips(opt, 'الجيل (الأسئلة من كل امتحاناته):', gens.map(function(g){ return { v: g.gen, t: 'جيل ' + g.gen }; }), gen, function(v){ gen = v; });
+        if (topic === 'math' || topic === 'mix') chips(opt, 'مستوى الرياضيات:', [{ v: 0, t: 'مختلط' }, { v: 1, t: 'سهل' }, { v: 2, t: 'متوسط' }, { v: 3, t: 'صعب' }], level, function(v){ level = v; });
+        chips(opt, 'عدد اللاعبين (أنت معهم):', [2, 3, 4, 5, 6].map(function(k){ return { v: k, t: k + ' لاعبين' }; }), maxp, function(v){ maxp = v; });
+        chips(opt, 'عدد الأسئلة:', (cfg.sizes || [10]).map(function(k){ return { v: k, t: k + ' أسئلة' }; }), n, function(v){ n = v; });
+      }
+      if (cfg.on === false || !topics.length) { c.appendChild(el('p', 'err', 'التحدّي متوقف مؤقتاً. ارجع قريباً!')); app.appendChild(c); return; }
+      chips(tl, 'اختر الموضوع:', topics.map(function(x){ return { v: x.id, t: (x.img ? '' : x.icon + ' ') + x.name, img: x.img }; }), topic, function(v){ topic = v; draw(); });
+      c.appendChild(tinfo); c.appendChild(opt); draw();
+      var go = el('button', 'btn', '⚔️ اعمل الغرفة'); go.style.marginTop = '8px';
+      go.onclick = function(){ go.disabled = true; call('POST', '/api/me/challenges', { topic: topic, gen: gen, n: n, maxp: maxp, level: level }).then(function(r){ location.href = 'challenge.html?c=' + r.code; }).catch(function(e){ go.disabled = false; showErr(c, e); }); };
+      c.appendChild(go);
+      if (cfg.dailyCap) c.appendChild(el('p', 'muted', 'ملاحظة: نقاط الرياضيات والهندسة والألغاز (المولّدة) بحدّ أقصى ' + cfg.dailyCap + ' نقطة باليوم.'));
+      app.appendChild(c);
+      var j = el('div', 'card'); j.appendChild(el('h2', '', 'عندك كود غرفة؟'));
+      var r = el('div', 'row'); var inp = el('input', 'code'); inp.maxLength = 8; inp.placeholder = 'ABC123';
+      var jb = el('button', 'btn ghost', 'ادخل'); jb.onclick = function(){ var v = inp.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); if (v) location.href = 'challenge.html?c=' + v; };
+      r.appendChild(inp); r.appendChild(jb); j.appendChild(r); app.appendChild(j);
+    }).catch(function(e){ var c = el('div', 'card'); showErr(c, e); app.appendChild(c); });
+  }
+
+  // ---------- لوحة النقاط ----------
+  function board(){
+    stopAll(); clear();
+    call('GET', '/api/me/challenge-board').then(function(d){
+      var c = el('div', 'card'); c.appendChild(el('h2', '', '🏆 لوحة النقاط (أفضل 50)'));
+      if (d.me) c.appendChild(el('p', 'pts', 'ترتيبك: #' + d.me.rank + ' — ' + d.me.pts + ' نقطة (' + d.me.q + ' سؤال صح)'));
+      else c.appendChild(el('p', 'muted', 'لسا ما عندك نقاط. العب تحدّي وأول جواب صح بيدخلك اللوحة!'));
+      if (!d.rows.length) c.appendChild(el('p', 'muted', 'ما حدا لعب لسا. كون أول واحد!'));
+      else {
+        var t = el('table'), th = el('tr'); ['#', 'الطالب', 'النقاط', 'أسئلة صح'].forEach(function(x){ th.appendChild(el('th', '', x)); }); t.appendChild(th);
+        d.rows.forEach(function(r){ var tr = el('tr', r.you ? 'you' : ''); [medal(r.rank), r.name + (r.you ? ' (أنت)' : ''), r.pts, r.q].forEach(function(x){ tr.appendChild(el('td', '', String(x))); }); t.appendChild(tr); });
+        c.appendChild(t);
+      }
+      app.appendChild(c);
+    }).catch(function(e){ var c = el('div', 'card'); showErr(c, e); app.appendChild(c); });
+  }
+
+  // ---------- الغرفة ----------
+  function room(){
+    stopAll(); clear();
+    call('POST', '/api/me/challenges/' + CODE + '/join').then(function(st){ render(st); poll = setInterval(refresh, 2000); })
+      .catch(function(e){ var c = el('div', 'card'); showErr(c, e); var b = el('a', 'btn ghost', 'رجوع'); b.href = 'challenge.html'; b.style.display = 'inline-block'; b.style.marginTop = '10px'; b.style.textDecoration = 'none'; c.appendChild(b); app.appendChild(c); });
+  }
+  function refresh(){ call('GET', '/api/me/challenges/' + CODE).then(render).catch(function(){}); }
+  var lastPhase = '';
+  function render(st){
+    skew = st.now - Date.now();
+    if (st.phase === 'running' && !st.done) { if (lastPhase !== 'running' || !qs) { lastPhase = 'running'; return play(st); } return; }
+    if (st.phase === 'countdown') { lastPhase = 'countdown'; return countdown(st); }
+    if (lastPhase === 'running' && !st.done && st.phase !== 'finished') return;
+    lastPhase = st.phase;
+    if (st.phase === 'lobby') return lobby(st);
+    if (st.phase === 'expired') { clear(); var c = el('div', 'card'); c.appendChild(el('p', 'err', 'انتهت صلاحية هالغرفة.')); app.appendChild(c); return stopAll(); }
+    return results(st);
+  }
+  function players(st, withScores){
+    var box = el('div');
+    st.players.forEach(function(p){
+      var r = el('div', 'pl' + (p.you ? ' you' : ''));
+      if (withScores && p.rank) r.appendChild(el('div', 'medal', medal(p.rank)));
+      r.appendChild(el('div', 'n', p.name + (p.you ? ' (أنت)' : '') + (p.creator ? ' 👑' : '')));
+      if (withScores) r.appendChild(p.done ? el('div', 'pts', p.late ? 'تأخّر' : p.correct + ' صح · ' + p.points + ' نقطة · ' + fmtMs(p.ms)) : el('div', 'muted', 'لسا بيحل…'));
+      else r.appendChild(el('div', 'tag', 'جاهز'));
+      box.appendChild(r);
+    });
+    return box;
+  }
+  function lobby(st){
+    clear();
+    var c = el('div', 'card'); c.appendChild(el('h2', '', st.title));
+    c.appendChild(el('p', 'muted', st.n + ' أسئلة · ' + st.durationMin + ' دقيقة · كل صح = ' + st.pts + ' نقاط · كود الغرفة: ' + st.code));
+    c.appendChild(el('div', 'muted', 'اللاعبين (' + st.players.length + ' من ' + st.maxPlayers + '):'));
+    c.appendChild(players(st, false));
+    var link = location.origin + location.pathname + '?c=' + st.code;
+    var row = el('div', 'row'); row.style.marginTop = '14px';
+    var wa = el('button', 'btn gold', '📲 ابعت الرابط لزملاءك');
+    wa.onclick = function(){
+      var u = user(), ref = '';
+      call('GET', '/api/me/invite').then(function(d){ if (d && d.link) { var m = /ref=([A-Za-z0-9]+)/.exec(d.link); if (m) ref = m[1]; } }).catch(function(){}).then(function(){
+        var l = link + (ref ? '&ref=' + ref : '');
+        var t = 'تعال نتحدّى بعض بأسئلة الأستاذ شادي الحايك! 🔥 كل جواب صح 3 نقاط.\\nادخل الغرفة: ' + l;
+        window.open('https://wa.me/?text=' + encodeURIComponent(t.replace(/\\\\n/g, '\\n')), '_blank', 'noopener');
+      });
+    };
+    row.appendChild(wa);
+    var cp = el('button', 'btn ghost', 'نسخ الرابط'); cp.onclick = function(){ try { navigator.clipboard.writeText(link); cp.textContent = 'تم النسخ ✓'; } catch (e) { prompt('انسخ الرابط', link); } };
+    row.appendChild(cp); c.appendChild(row);
+    if (st.isCreator) {
+      var sb = el('button', 'btn', '🚀 ابدأ التحدّي للجميع'); sb.style.marginTop = '12px'; sb.disabled = st.players.length < 2;
+      sb.onclick = function(){ sb.disabled = true; call('POST', '/api/me/challenges/' + CODE + '/start').then(render).catch(function(e){ sb.disabled = false; showErr(c, e); }); };
+      c.appendChild(sb);
+      if (st.players.length < 2) c.appendChild(el('p', 'muted', 'استنى لحد ما ينضم زميل واحد على الأقل.'));
+    } else c.appendChild(el('p', 'muted', 'استنى صاحب الغرفة يبدأ التحدّي…'));
+    app.appendChild(c);
+  }
+  function countdown(st){
+    clear(); var c = el('div', 'card'); c.appendChild(el('h2', '', 'استعدّ! ⚔️'));
+    var n = el('div', 'big', ''); c.appendChild(n); c.appendChild(players(st, false)); app.appendChild(c);
+    clearInterval(tick);
+    tick = setInterval(function(){
+      var left = Math.ceil((st.startAt - (Date.now() + skew)) / 1000);
+      if (left <= 0) { clearInterval(tick); refresh(); return; }
+      n.textContent = String(left);
+    }, 200);
+  }
+  function play(st){
+    clear(); app.appendChild(el('div', 'card', 'جاري تحميل الأسئلة…'));
+    call('GET', '/api/me/challenges/' + CODE + '/questions').then(function(d){
+      qs = d.questions; ans = qs.map(function(){ return ''; }); clear();
+      var deadline = d.deadline, off = d.now - Date.now();
+      var tm = el('div', 'timer'); var lab = el('span', '', '⏱ الوقت'); var left = el('span', '', ''); tm.appendChild(lab); tm.appendChild(left); app.appendChild(tm);
+      var L = ['a', 'b', 'c', 'd', 'e', 'f'], AR = ['أ', 'ب', 'ج', 'د', 'هـ', 'و'];
+      var box = el('div');
+      qs.forEach(function(q, qi){
+        var card = el('div', 'q'); card.appendChild(el('div', 'qt', (qi + 1) + ') ' + (q.text || '')));
+        if (q.img) { var im = el('img'); im.src = fileUrl(q.img); im.alt = ''; card.appendChild(im); }
+        var ob = [];
+        q.opts.forEach(function(o, oi){
+          var b = el('button', 'opt', AR[oi] + ') ' + o); b.type = 'button';
+          b.onclick = function(){ ans[qi] = L[oi]; ob.forEach(function(x){ x.classList.remove('on'); }); b.classList.add('on'); };
+          ob.push(b); card.appendChild(b);
+        });
+        box.appendChild(card);
+      });
+      app.appendChild(box); math(box);
+      var sub = el('button', 'btn', '✅ سلّم الإجابات'); sub.style.width = '100%';
+      var doSubmit = function(){ if (submitting) return; submitting = true; sub.disabled = true; clearInterval(tick); call('POST', '/api/me/challenges/' + CODE + '/submit', { answers: ans }).then(function(s){ qs = null; lastPhase = ''; render(s); }).catch(function(e){ submitting = false; sub.disabled = false; showErr(app, e); }); };
+      sub.onclick = function(){ var un = ans.filter(function(x){ return !x; }).length; if (un && !confirm('باقي ' + un + ' سؤال بدون جواب. تسلّم؟')) return; doSubmit(); };
+      app.appendChild(sub);
+      left.textContent = fmtMs(deadline - (Date.now() + off));
+      tick = setInterval(function(){
+        var ms = deadline - (Date.now() + off);
+        if (ms <= 0) { left.textContent = '0:00'; doSubmit(); return; }
+        left.textContent = fmtMs(ms); tm.classList.toggle('low', ms < 60000);
+      }, 500);
+    }).catch(function(e){ qs = null; clear(); var c = el('div', 'card'); showErr(c, e); app.appendChild(c); });
+  }
+  function results(st){
+    clear(); var c = el('div', 'card'); c.appendChild(el('h2', '', st.phase === 'finished' ? '🏁 انتهى التحدّي' : '✅ سلّمت! بنستنى باقي الزملاء…'));
+    var me = st.players.filter(function(p){ return p.you; })[0];
+    if (me && me.done) {
+      c.appendChild(el('div', 'big', me.late ? 'تأخّرت عن الوقت' : medal(me.rank) + ' ' + me.correct + ' من ' + st.n));
+      c.appendChild(el('p', 'pts', st.myEarned ? '+' + st.myEarned + ' نقطة انضافت لرصيدك ⭐ (رصيدك ' + st.myTotal + ')' : 'ما انضافت نقاط جديدة (جاوبت هالأسئلة صح قبل، أو وصلت الحد اليومي للأسئلة المولّدة). رصيدك ' + st.myTotal));
+    }
+    c.appendChild(players(st, true));
+    var row = el('div', 'row'); row.style.marginTop = '14px';
+    if (me && me.done && !me.late) { var sh = el('button', 'btn gold', '🔥 تحدّى زميل جديد'); sh.onclick = function(){ window.StudentAccount.shareChallenge({ title: 'تحدّي الزملاء', score: me.correct, max: st.n }); }; row.appendChild(sh); }
+    var nw = el('a', 'btn ghost', 'تحدّي جديد'); nw.href = 'challenge.html'; nw.style.textDecoration = 'none'; row.appendChild(nw);
+    var bd = el('button', 'btn ghost', '🏆 لوحة النقاط'); bd.onclick = function(){ setTab('board'); }; row.appendChild(bd);
+    c.appendChild(row); app.appendChild(c);
+    if (st.phase === 'finished') stopAll();
+  }
+
+  function setTab(t){
+    tab = t;
+    document.getElementById('tabPlay').classList.toggle('on', t === 'play');
+    document.getElementById('tabBoard').classList.toggle('on', t === 'board');
+    if (!user()) return needLogin();
+    if (t === 'board') board(); else if (CODE) room(); else home();
+  }
+  document.getElementById('tabPlay').onclick = function(){ if (CODE && tab === 'play') return; setTab('play'); };
+  document.getElementById('tabBoard').onclick = function(){ setTab('board'); };
+
+  function start(){ if (!user()) needLogin(); else setTab('play'); }
+  var started = false;
+  function go(){ if (started && !user()) return needLogin(); if (user() && (!started || document.querySelector('.card .btn.gold') && !CODE && tab === 'play' && !app.querySelector('.chips'))) { started = true; setTab(tab); } else if (!user()) needLogin(); }
+  var tries = 0;
+  (function boot(){
+    if (!window.StudentAccount) { if (++tries < 80) return setTimeout(boot, 150); return; }
+    window.StudentAccount.ready.then(function(){ start(); started = true; });
+    window.addEventListener('student:login', function(){ stopAll(); started = true; setTab(tab); });
+    window.addEventListener('student:logout', function(){ needLogin(); });
+  })();
+})();
+</script>
+</body>
+</html>
